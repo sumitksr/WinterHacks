@@ -146,9 +146,6 @@ Website (Amplify Hosting): put the `ApiUrl` output in `frontend/.env.production`
 python frontend/deploy_amplify.py
 ```
 
-## License
-
-[MIT](LICENSE)
 
 ## AWS services used
 
