@@ -1,5 +1,7 @@
 """CSV parsing, AI post-processing and rule validation. No real OpenAI calls."""
 
+import json
+import io
 import sys
 from pathlib import Path
 
@@ -275,3 +277,67 @@ def test_name_check(monkeypatch, picked, text, kept):
                         fake_rules([{"type": "together", "guests": [picked, "12"], "source": text}]))
     res = extract.parse_rules(text, ROSTER)
     assert bool(res["rules"]) is kept and bool(res["unmatched"]) is not kept
+
+
+# ---------- which model does what ----------
+
+class FakeReply:
+    def __init__(self, body):
+        self.body = body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def read(self, *a):
+        return json.dumps({"choices": [{"message": {"content": json.dumps(self.body)}}]}).encode()
+
+
+def test_photos_use_the_vision_model_at_full_detail_and_wishes_the_small_one(monkeypatch):
+    sent = []
+
+    def fake_open(req, timeout):
+        sent.append(json.loads(req.data))
+        return FakeReply({"guests": [], "notes": []} if len(sent) == 1 else {"rules": [], "unmatched": []})
+    monkeypatch.setenv("OPENAI_API_KEY", "test-value")
+    monkeypatch.setattr(extract, "_cached_key", None)
+    monkeypatch.setattr(extract.urllib.request, "urlopen", fake_open)
+    extract.extract_guests(image_base64="AAAA")
+    extract.parse_rules("x", GUESTS)
+    assert [b["model"] for b in sent] == [extract.PHOTO_MODEL, extract.RULES_MODEL]
+    image = next(c for c in sent[0]["messages"][1]["content"] if c["type"] == "image_url")
+    assert image["image_url"]["detail"] == "original"
+
+
+@pytest.mark.parametrize("code,shown,hidden", [(401, "refused the API key", "sk-part"), (429, "Too many", "zzz")])
+def test_ai_errors_are_readable_and_never_show_the_key(monkeypatch, code, shown, hidden):
+    def fail(req, timeout):
+        text = {"error": {"message": "Incorrect key sk-part" if code == 401 else "Too many requests"}}
+        raise extract.urllib.error.HTTPError("u", code, "bad", {}, io.BytesIO(json.dumps(text).encode()))
+    monkeypatch.setenv("OPENAI_API_KEY", "test-value")
+    monkeypatch.setattr(extract, "_cached_key", None)
+    monkeypatch.setattr(extract.urllib.request, "urlopen", fail)
+    with pytest.raises(RuntimeError) as e:
+        extract.parse_rules("x", GUESTS)
+    assert shown in str(e.value) and hidden not in str(e.value)
+
+
+@pytest.mark.parametrize("name,relation,line,want", [
+    ("Gopal", "Uncle", "- Gopal Uncle", "Gopal Uncle"),
+    ("Gill", "Dadaji", "Dadaji Gill (wheelchair)", "Dadaji Gill"),
+    ("Ritu", "aunty", "Ritu aunty - wheelchair", "Ritu aunty"),
+    ("Meera", "aunty", "Meera aunty & Bua ji", "Meera aunty"),
+    ("Lakshmi Iyer", "Nani", "Lakshmi Iyer (Nani)", "Lakshmi Iyer"),   # a note, not the name
+    ("Sunita", "wife", "Anil Mehta + wife Sunita", "Sunita"),
+    ("Gopal Uncle", "Uncle", "Gopal Uncle", "Gopal Uncle"),
+    ("Rhea Bose", "Baby", "Baby Rhea Bose (2 yrs)", "Rhea Bose"),
+])
+def test_relation_word_goes_back_into_the_name_as_written(name, relation, line, want):
+    assert _expand([E(name, line=line, relation=relation)])[0]["name"] == want
+
+
+def test_restored_uncle_is_still_his_own_group():
+    g = _expand([E("Gopal", line="Gopal Uncle", relation="Uncle", heading="Bose family")])[0]
+    assert g["name"] == "Gopal Uncle" and g["family"] == "Gopal Uncle (own group)"

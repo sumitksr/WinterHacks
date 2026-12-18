@@ -16,10 +16,13 @@ import io
 import json
 import os
 import re
+import urllib.error
 import urllib.request
 
 OPENAI_URL = "https://api.openai.com/v1/chat/completions"
-MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o-mini")
+# Reading handwriting needs a strong vision model; turning a typed wish into a rule does not.
+PHOTO_MODEL = os.environ.get("OPENAI_PHOTO_MODEL", "gpt-6.1-terra")
+RULES_MODEL = os.environ.get("OPENAI_RULES_MODEL", "gpt-6-luna")
 
 GUEST_SCHEMA = {
     "type": "object",
@@ -121,11 +124,13 @@ def _openai_key() -> str:
     return key
 
 
-def _call_openai(messages: list[dict], schema: dict, name: str) -> dict:
+def _call_openai(messages: list[dict], schema: dict, name: str, model: str = RULES_MODEL) -> dict:
     key = _openai_key()
     body = {
-        "model": MODEL,
+        "model": model,
         "messages": messages,
+        # No extra thinking: answers stay quick and, at temperature 0, steady between runs.
+        "reasoning_effort": "none",
         "temperature": 0,
         "response_format": {"type": "json_schema",
                             "json_schema": {"name": name, "strict": True, "schema": schema}},
@@ -133,8 +138,17 @@ def _call_openai(messages: list[dict], schema: dict, name: str) -> dict:
     req = urllib.request.Request(OPENAI_URL, data=json.dumps(body).encode(), method="POST",
                                  headers={"Authorization": f"Bearer {key}",
                                           "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        data = json.load(resp)
+    try:
+        with urllib.request.urlopen(req, timeout=27) as resp:  # API Gateway gives up at 30 s
+            data = json.load(resp)
+    except urllib.error.HTTPError as e:
+        try:
+            reason = json.load(e)["error"]["message"]
+        except (ValueError, KeyError, TypeError):
+            reason = e.reason
+        # Never echo a key problem to the browser: OpenAI's text can include part of the key.
+        raise RuntimeError("The AI service refused the API key." if e.code == 401
+                           else f"The AI service said: {reason}") from e
     return json.loads(data["choices"][0]["message"]["content"])
 
 
@@ -178,12 +192,13 @@ def extract_guests(image_base64: str | None = None, image_type: str = "image/jpe
     content: list[dict] = [{"type": "text", "text": "Extract the guest list."}]
     if image_base64:
         content.append({"type": "image_url",
-                        "image_url": {"url": f"data:{image_type};base64,{image_base64}"}})
+                        "image_url": {"url": f"data:{image_type};base64,{image_base64}",
+                                      "detail": "original"}})  # full size helps with handwriting
     if text:
         content.append({"type": "text", "text": text[:50_000]})
 
     result = _call_openai([{"role": "system", "content": instructions},
-                           {"role": "user", "content": content}], GUEST_SCHEMA, "guest_list")
+                           {"role": "user", "content": content}], GUEST_SCHEMA, "guest_list", PHOTO_MODEL)
     result["guests"] = _expand(result["guests"])
     result["used_ai"] = True
     return result
@@ -220,6 +235,22 @@ def _heading_family(heading: str) -> str:
     return m.group(1).capitalize()
 
 
+def _as_written(name: str, relation: str, line: str) -> str:
+    """Put a relation word back in the name when the list writes them as one.
+
+    'Gopal Uncle' or 'Dadaji Gill' is how the family knows the guest, and some models
+    return only 'Gopal'. 'Lakshmi Iyer (Nani)' keeps the plain name: the bracket is a note.
+    """
+    rel = relation.strip(" .,()").lower()
+    if not name or rel in {"", "baby", "beta", "guest"} or rel not in TITLES | ELDERS | {"aunti"}:
+        return name
+    if rel in name.lower().split():
+        return name
+    n, r = re.escape(name), re.escape(rel)
+    m = re.search(rf"(?<!\w)(?:{n}\s+{r}|{r}\s+{n})(?!\w)", line, re.I)
+    return " ".join(m.group(0).split()) if m else name
+
+
 def _expand(raw: list[dict]) -> list[dict]:
     """Clean AI entries and turn head counts into real seats.
 
@@ -230,7 +261,7 @@ def _expand(raw: list[dict]) -> list[dict]:
     guests: list[dict] = []
     seen_lines: set[str] = set()
     for g in raw:
-        name = g["name"].strip()
+        name = _as_written(g["name"].strip(), g.get("relation", ""), g.get("line", ""))
         words = {w.strip(".,()").lower() for w in f"{name} {g.get('relation', '')}".split()}
         age = "elder" if words & ELDERS else g["age_group"]
         family = g["family"].strip()

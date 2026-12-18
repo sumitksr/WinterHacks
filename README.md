@@ -28,13 +28,13 @@ the morning of the wedding. Getting it wrong is noticed by everyone.
 ## How it works
 
 1. **Upload the guest list.** A clean CSV is read directly. A photo or messy text goes to an
-   OpenAI vision model with a strict JSON schema. The model only lists the people it can see
+   OpenAI vision model (GPT-6.1 Terra, at full image detail) with a strict JSON schema. The model only lists the people it can see
    and copies the line each came from; **the code** then counts seats ("Kapoor ji - family of 3"
    is always 3, "Karthik + 1" is always 2) and fixes families and elders. So counting never
    depends on the model's arithmetic.
 2. **Describe the hall:** tables, seats, which are warm (near heaters), draughty (by the
    door) and wheelchair accessible.
-3. **Type wishes in any language.** "Nani aur Dadi saath baithengi" becomes a *together* rule
+3. **Type wishes in any language.** A smaller model (GPT-6 Luna) reads them. "Nani aur Dadi saath baithengi" becomes a *together* rule
    for Lakshmi Iyer and Kamla Mehta (relation words are kept next to real names). Names the AI
    cannot match safely are shown as "could not match", never guessed.
 4. **Generate the plan.** The solver seats everyone. Click any guest to see why they're
@@ -104,7 +104,7 @@ Each comes with the table numbers to type, 5 rules that work and 5 impossible ru
 
 ## Tests
 
-**244 tests, all passing**, including 47 that run real photos, CSVs and rules through the live API and
+**256 tests, all passing**, including 47 that run real photos, CSVs and rules through the live API and
 real AI, and 18 for the guest finder and its privacy rules. The offline tests run on every push
 with GitHub Actions. See [`backend/test-results/`](backend/test-results/README.md) for the full results
 and the 9 bugs the tests caught.

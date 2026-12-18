@@ -3,9 +3,12 @@ Transform: AWS::Serverless-2016-10-31
 Description: Shaadi Seating Solver - API (Lambda + API Gateway) and saved plans (DynamoDB)
 
 Parameters:
-  OpenAIModel:
+  PhotoModel:
     Type: String
-    Default: gpt-4o-mini
+    Default: gpt-6.1-terra
+  RulesModel:
+    Type: String
+    Default: gpt-6-luna
 
 Globals:
   Function:
@@ -45,7 +48,8 @@ Resources:
           PLANS_TABLE: !Ref PlansTable
           # SecureString created once with `aws ssm put-parameter`; the key is never in this template.
           OPENAI_KEY_PARAM: /shaadi-seating/openai-key
-          OPENAI_MODEL: !Ref OpenAIModel
+          OPENAI_PHOTO_MODEL: !Ref PhotoModel
+          OPENAI_RULES_MODEL: !Ref RulesModel
       Policies:
         - DynamoDBCrudPolicy:
             TableName: !Ref PlansTable

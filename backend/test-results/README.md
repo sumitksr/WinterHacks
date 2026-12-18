@@ -1,13 +1,13 @@
 # Test results
 
-Run on 2026-12-18 14:31 (local time) against the deployed API in `ap-south-1`.
+Run on 2026-12-18 15:31 (local time) against the deployed API in `ap-south-1`.
 
-**244 passed, 0 failed**, run as 8 parallel parts in under a minute.
+**256 passed, 0 failed**, run as 8 parallel parts in under a minute.
 
 | File | Passed | Failed | What it covers |
 |---|---|---|---|
 | `test_api_cases.py` | 11 | 0 | Lambda routes and status codes (DynamoDB faked) |
-| `test_extract_cases.py` | 78 | 0 | CSV parsing, surname/heading logic, 'family of N' and '+N' counts, AI rule validation (OpenAI faked); AI name swaps caught |
+| `test_extract_cases.py` | 90 | 0 | CSV parsing, surname/heading logic, 'family of N' and '+N' counts, AI rule validation (OpenAI faked); AI name swaps caught |
 | `test_finder.py` | 18 | 0 | Guest finder: search, privacy (no ages/wheelchair/families), private vs public ids, QR survives a late RSVP |
 | `test_live_photos.py` | 17 | 0 | LIVE: both sample photos through the deployed API and real AI, Hinglish rules, full plan |
 | `test_solver.py` | 8 | 0 | Original solver checks (400-guest wedding, late RSVP, feuds, lonely guests, head counts) |

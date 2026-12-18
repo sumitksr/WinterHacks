@@ -129,7 +129,10 @@ def test_sharma_head_count(sharma):
 
 def test_sharma_families(sharma):
     fam = Counter(g["family"] for g in sharma)
-    assert fam["Sharma"] == 6 and fam["Verma"] == 4 and fam["Gupta"] == 4
+    assert fam["Verma"] == 4 and fam["Gupta"] == 4
+    # Bua ji is on the last line beside Meera aunty; the page does not say whose family she is in.
+    assert {g["name"] for g in sharma if g["family"] == "Sharma"} - {"Bua ji"} == {
+        "Dadi", "Ramesh", "Sunita", "Rohan", "Rohan guest 1"}
 
 
 def test_sharma_uncles_are_their_own_groups(sharma):
