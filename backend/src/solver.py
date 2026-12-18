@@ -120,6 +120,75 @@ def _precheck(guests, tables) -> list[str]:
     return problems
 
 
+def _rule_conflicts(guests, tables, rules) -> list[str]:
+    """Spot rules that can never work, instantly and by name, before solving.
+
+    'Together' rules chain into groups (A with B, B with C -> A, B, C at one table).
+    A group bigger than any table, or an 'apart' rule inside a group, can't be met.
+    """
+    if not tables:
+        return []
+    name = {g["id"]: g["name"] for g in guests}
+    wheel = {g["id"] for g in guests if g.get("wheelchair")}
+    parent: dict[str, str] = {}
+
+    def find(a):
+        parent.setdefault(a, a)
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    together = [r for r in rules if r.get("type") == "together" and len(r.get("guests", [])) > 1]
+    for r in together:
+        for a, b in zip(r["guests"], r["guests"][1:]):
+            parent[find(a)] = find(b)
+
+    def people(ids):
+        names = [name[g] for g in ids]
+        return ", ".join(names) if len(names) <= 5 else f"{', '.join(names[:4])} and {len(names) - 4} more"
+
+    def label(r):
+        return f"'{r['type']}: {people(r['guests'])}'"
+
+    groups: dict[str, list[str]] = defaultdict(list)
+    for r in together:
+        for g in r["guests"]:
+            if g not in groups[find(g)]:
+                groups[find(g)].append(g)
+
+    problems = []
+    biggest = max(t["capacity"] for t in tables)
+    access = [t["capacity"] for t in tables if t.get("accessible")]
+    for r in together:  # one wish that is too big on its own
+        if len(set(r["guests"])) > biggest:
+            problems.append(f"The rule {label(r)} puts {len(set(r['guests']))} people at one table, but the "
+                            f"biggest table has {biggest} seats. Remove some names or make tables bigger.")
+    flagged = {find(r["guests"][0]) for r in together if len(set(r["guests"])) > biggest}
+    for root, members in groups.items():
+        if root in flagged:
+            continue
+        if len(members) > biggest:
+            problems.append(f"Your 'together' wishes link {len(members)} people ({people(members)}) to one "
+                            f"table, but the biggest table has {biggest} seats.")
+        elif set(members) & wheel and access and len(members) > max(access):
+            problems.append(f"Your 'together' wishes link {len(members)} people ({people(members)}) to a "
+                            f"wheelchair user, but accessible tables have only {max(access)} seats.")
+    for r in rules:  # apart wishes for people that 'together' wishes join
+        if r.get("type") != "apart":
+            continue
+        ids = [g for g in r["guests"] if g in parent]
+        for i, a in enumerate(ids):
+            for b in ids[i + 1:]:
+                if find(a) != find(b):
+                    continue
+                direct = [x for x in together if a in x["guests"] and b in x["guests"]]
+                why = (f"the rule {label(direct[0])} seats them together" if direct
+                       else "your 'together' wishes link them to the same table")
+                problems.append(f"{name[a]} and {name[b]} must be apart, but {why}. Remove one of the two wishes.")
+    return problems
+
+
 def solve(guests: list[dict], tables: list[dict], rules: list[dict] | None = None,
           previous: dict[str, str] | None = None, time_limit_s: float = 8.0,
           diagnose: bool = True) -> dict:
@@ -129,7 +198,7 @@ def solve(guests: list[dict], tables: list[dict], rules: list[dict] | None = Non
     table_ids = {t["id"] for t in tables}
     rules = [r for r in rules if all(gid in guest_ids for gid in r.get("guests", []))]
 
-    problems = _precheck(guests, tables)
+    problems = _precheck(guests, tables) or _rule_conflicts(guests, tables, rules)
     if problems:
         return {"status": "infeasible", "problems": problems}
 
@@ -285,7 +354,8 @@ def _diagnose(guests, tables, rules) -> list[str]:
             names = {g["id"]: g["name"] for g in guests}
             who = ", ".join(names[g] for g in rule["guests"])
             culprits.append(f"The rule '{rule['type']}: {who}' cannot be met with these tables.")
-    return culprits or ["The rules conflict with each other or with table sizes. Try adding a table."]
+    return culprits or ["No single rule is to blame: several rules clash together, or with the table sizes. "
+                        "Remove rules one at a time to find the clash, or add tables."]
 
 
 def _explain(guests, table_by_id, assignment, rules, previous, name) -> dict[str, list[str]]:

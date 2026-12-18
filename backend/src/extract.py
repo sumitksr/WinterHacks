@@ -273,6 +273,21 @@ PLACEHOLDER = re.compile(r"\bguest \d+$", re.I)
 COMPANION_WORDS = re.compile(r"guest|\+\s*1|plus[- ]?one|saathi|companion|partner|date", re.I)
 
 
+def _mentioned(guest: dict, text: str) -> bool:
+    """Is this guest named in the text, by a name word or their relation word?"""
+    if any(ord(c) > 127 and c.isalpha() for c in text):
+        return True  # Devanagari and other scripts: can't compare spellings, trust the model
+    words = set(re.findall(r"[a-z0-9']+", text.lower()))
+    words |= {w[:-2] for w in words if w.endswith("'s")}  # "Rohan's +1"
+    keys = {w for w in re.findall(r"[a-z0-9']+", guest["name"].lower())
+            if w not in TITLES and not w.isdigit() and w != "guest" and len(w) >= 2}
+    if guest.get("relation"):
+        keys |= set(re.findall(r"[a-z']+", guest["relation"].lower()))
+    if not keys:  # name is only a title, e.g. 'Dadi'
+        keys = set(re.findall(r"[a-z']+", guest["name"].lower()))
+    return bool(keys & words)
+
+
 def parse_rules(rules_text: str, guests: list[dict]) -> dict:
     """Turn plain-language seating wishes into rules the solver understands.
 
@@ -301,10 +316,18 @@ def parse_rules(rules_text: str, guests: list[dict]) -> dict:
     ], RULE_SCHEMA, "seating_rules")
 
     valid = {g["id"] for g in guests}
+    by_id = {g["id"]: g for g in guests}
     kept = []
     placeholder = {g["id"] for g in guests if PLACEHOLDER.search(g["name"])}
     for rule in result["rules"]:
         ids = [gid for gid in rule["guests"] if gid in valid]
+        # The AI sometimes swaps similar names (Karthik -> Kabir). Every person in a rule
+        # must be named, or called by their relation word, in the sentence it came from.
+        strangers = [by_id[gid]["name"] for gid in ids if not _mentioned(by_id[gid], rule.get("source", ""))]
+        if strangers:
+            result["unmatched"].append(f"{rule['source']} (the AI picked {', '.join(strangers)}, "
+                                       "who isn't in this sentence; please check the names)")
+            continue
         # An unnamed '+1' seat can only be meant if the wish talks about a guest or plus-one.
         if not COMPANION_WORDS.search(rule.get("source", "")):
             if any(gid in placeholder for gid in ids):

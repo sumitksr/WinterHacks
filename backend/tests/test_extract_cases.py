@@ -172,14 +172,14 @@ def fake_rules(rules, unmatched=()):
 
 
 def test_rules_with_valid_ids_are_kept(monkeypatch):
-    monkeypatch.setattr(extract, "_call_openai", fake_rules([{"type": "apart", "guests": ["g1", "g2"], "source": "s"}]))
+    monkeypatch.setattr(extract, "_call_openai", fake_rules([{"type": "apart", "guests": ["g1", "g2"], "source": "Anil and Kapoor ji apart"}]))
     res = extract.parse_rules("Anil and Kapoor apart", GUESTS)
     assert res["rules"][0]["guests"] == ["g1", "g2"] and res["unmatched"] == []
 
 
 def test_invented_ids_are_dropped(monkeypatch):
     monkeypatch.setattr(extract, "_call_openai",
-                        fake_rules([{"type": "together", "guests": ["g1", "g99", "g3"], "source": "s"}]))
+                        fake_rules([{"type": "together", "guests": ["g1", "g99", "g3"], "source": "Anil sits with Nani"}]))
     assert extract.parse_rules("x", GUESTS)["rules"][0]["guests"] == ["g1", "g3"]
 
 
@@ -217,10 +217,36 @@ def test_unnamed_plus_one_not_used_for_a_stranger(monkeypatch):
     monkeypatch.setattr(extract, "_call_openai", fake_rules(
         [{"type": "apart", "guests": ["g4", "g2"], "source": "Keep Bobby away from Kapoor ji"}]))
     res = extract.parse_rules("x", GUESTS_WITH_PLUS_ONE)
-    assert res["rules"] == [] and res["unmatched"] == ["Keep Bobby away from Kapoor ji"]
+    assert res["rules"] == [] and res["unmatched"][0].startswith("Keep Bobby away from Kapoor ji")
 
 
 def test_plus_one_allowed_when_the_wish_mentions_it(monkeypatch):
     monkeypatch.setattr(extract, "_call_openai", fake_rules(
         [{"type": "together", "guests": ["g1", "g4"], "source": "Anil sits with his +1"}]))
     assert extract.parse_rules("x", GUESTS_WITH_PLUS_ONE)["rules"][0]["guests"] == ["g1", "g4"]
+
+
+def test_ai_name_swap_is_caught(monkeypatch):
+    # Seen live: "Karthik ... Arjun and Neha" came back as Arjun, Kabir, Neha.
+    guests = [{"id": "a", "name": "Arjun"}, {"id": "k", "name": "Kabir"},
+              {"id": "n", "name": "Neha"}, {"id": "t", "name": "Karthik"}]
+    monkeypatch.setattr(extract, "_call_openai", fake_rules([{"type": "together", "guests": ["a", "k", "n"],
+                        "source": "Karthik should sit with his friends Arjun and Neha"}]))
+    res = extract.parse_rules("x", guests)
+    assert res["rules"] == [] and "picked Kabir" in res["unmatched"][0]
+
+
+@pytest.mark.parametrize("guest,text", [
+    ({"name": "Lakshmi Iyer", "relation": "Nani"}, "Nani aur Dadi saath baithengi"),
+    ({"name": "Kapoor ji"}, "Anil & Kapoor ji ko alag rakhna"),
+    ({"name": "Mr. D'Souza"}, "Mr. D'Souza sits with Venkat"),
+    ({"name": "Dadi", "relation": "Dadi"}, "Dadi near Rohan"),
+    ({"name": "Rohan guest 1"}, "Rohan's +1 sits with Neha"),
+    ({"name": "Raj Uncle"}, "राज अंकल को अलग रखना"),
+])
+def test_names_and_relation_words_count_as_mentioned(guest, text):
+    assert extract._mentioned(guest, text)
+
+
+def test_other_name_is_not_mentioned():
+    assert not extract._mentioned({"name": "Kabir"}, "Karthik should sit with Arjun")

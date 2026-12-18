@@ -178,6 +178,18 @@ export default function App() {
           </div>
           <p className="seats"><b className="num">{tables.length * tableCfg.capacity}</b> seats
             for <b className="num">{guests.length}</b> guests</p>
+          {tableCfg.warm + tableCfg.draughty > tableCfg.count && (
+            <div className="notice warn">
+              {tableCfg.warm} warm + {tableCfg.draughty} draughty is more than {tableCfg.count} tables.
+              A table can't be both, so {Math.min(tableCfg.draughty, tableCfg.warm + tableCfg.draughty - tableCfg.count)} of
+              the draughty ones will count as warm.
+            </div>
+          )}
+          {tables.length * tableCfg.capacity < guests.length && (
+            <div className="notice error">
+              Not enough seats: add {guests.length - tables.length * tableCfg.capacity} more.
+            </div>
+          )}
           <div className="row"><span className="spacer" />
             <button className="primary" onClick={() => setStep(2)}>Continue to rules</button>
           </div>

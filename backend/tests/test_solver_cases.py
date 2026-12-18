@@ -297,3 +297,47 @@ def test_random_wedding_respects_every_hard_rule(seed):
     res = solve(guests, tables, rules, time_limit_s=FAST)
     check_valid(res, guests, tables)
     assert res["assignment"][a["id"]] != res["assignment"][b["id"]]
+
+
+# ---------- rules that can never work are named instantly ----------
+
+def test_together_group_too_big_is_named_with_sizes():
+    guests = [G(f"g{i}", f"F{i}") for i in range(11)]
+    rules = [{"type": "together", "guests": [f"g{i}" for i in range(11)]}]
+    res = solve(guests, [T(f"t{i}", cap=10) for i in range(3)], rules, time_limit_s=FAST)
+    assert res["status"] == "infeasible"
+    assert "11 people at one table" in res["problems"][0] and "10 seats" in res["problems"][0]
+
+
+def test_apart_inside_a_together_group_is_named():
+    guests = [G("arjun", "A"), G("kabir", "K"), G("neha", "N")]
+    rules = [{"type": "apart", "guests": ["arjun", "kabir"]},
+             {"type": "together", "guests": ["arjun", "kabir", "neha"]}]
+    res = solve(guests, [T("t1"), T("t2")], rules, time_limit_s=FAST)
+    assert res["status"] == "infeasible"
+    assert res["problems"][0] == ("arjun and kabir must be apart, but the rule 'together: arjun, kabir, neha' "
+                                  "seats them together. Remove one of the two wishes.")
+
+
+def test_clash_through_a_chain_of_together_rules():
+    guests = [G(x, x) for x in "abc"]
+    rules = [{"type": "together", "guests": ["a", "b"]}, {"type": "together", "guests": ["b", "c"]},
+             {"type": "apart", "guests": ["a", "c"]}]
+    res = solve(guests, [T("t1"), T("t2")], rules, time_limit_s=FAST)
+    assert res["status"] == "infeasible" and "link them to the same table" in res["problems"][0]
+
+
+def test_wheelchair_group_bigger_than_accessible_tables_is_named():
+    guests = [G("w", "W", wheelchair=True)] + [G(f"g{i}", f"F{i}") for i in range(4)]
+    rules = [{"type": "together", "guests": ["w", "g0", "g1", "g2", "g3"]}]
+    tables = [T("acc", cap=3, accessible=True), T("big", cap=8)]
+    res = solve(guests, tables, rules, time_limit_s=FAST)
+    assert res["status"] == "infeasible" and "accessible table" in res["problems"][0]
+
+
+def test_two_separate_problems_are_both_reported():
+    guests = [G(f"g{i}", f"F{i}") for i in range(12)]
+    rules = [{"type": "together", "guests": [f"g{i}" for i in range(11)]},
+             {"type": "apart", "guests": ["g0", "g1"]}]
+    res = solve(guests, [T(f"t{i}", cap=10) for i in range(3)], rules, time_limit_s=FAST)
+    assert len(res["problems"]) == 2
