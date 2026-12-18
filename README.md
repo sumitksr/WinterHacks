@@ -38,7 +38,7 @@ the morning of the wedding. Getting it wrong is noticed by everyone.
    for Lakshmi Iyer and Kamla Mehta (relation words are kept next to real names). Names the AI
    cannot match safely are shown as "could not match", never guessed.
 4. **Generate the plan.** The solver seats everyone. Click any guest to see why they're
-   there. Add late RSVPs and re-plan: people already seated stay put. Every plan is kept as a
+   there. Add late RSVPs and re-plan: people already seated stay put where possible. Every plan is kept as a
    draft, and you choose which one is final.
 5. **Share with guests.** One click makes a QR code and a printable poster for the venue gate.
    A guest scans it, types their name and sees their table and who they're sitting with, on
@@ -92,7 +92,8 @@ Infrastructure is defined in [`template.yaml`](template.yaml) (AWS SAM).
   from that answer and also packs guests onto fewer, fuller tables. 400 guests take about
   8.5 s on Lambda (33 of 49 elders at warm tables); small weddings take under a second.
 - **Late RSVP:** the previous plan is passed in, so moving anyone costs points. Adding a
-  family of 6 to the 400-guest sample moved nobody already seated.
+  family of 6 to the 400-guest sample moved 0 to 6 seated guests in five live runs, depending on
+  whether a table still had six free seats.
 - **Impossible plans** are explained in plain words ("5 wheelchair users but only 4
   accessible seats"), and conflicting rules are named.
 
