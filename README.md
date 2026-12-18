@@ -94,9 +94,14 @@ Infrastructure is defined in [`template.yaml`](template.yaml) (AWS SAM).
 - **Impossible plans** are explained in plain words ("5 wheelchair users but only 4
   accessible seats"), and conflicting rules are named.
 
+## Try it yourself
+
+**[5 ready-made tests](try-it/README.md)** for checking the app by hand: 3 handwriting-style photos and 2 CSVs.
+Each comes with the table numbers to type, 5 rules that work and 5 impossible rules, with the result to expect.
+
 ## Tests
 
-**165 tests, all passing**, including 17 that run both sample photos through the live API and
+**228 tests, all passing**, including 47 that run real photos, CSVs and rules through the live API and
 real AI, and 18 for the guest finder and its privacy rules. The offline tests run on every push
 with GitHub Actions. See [`backend/test-results/`](backend/test-results/README.md) for the full results
 and the 7 bugs the tests caught.

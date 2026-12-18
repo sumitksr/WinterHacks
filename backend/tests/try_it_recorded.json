@@ -1,0 +1,1798 @@
+{
+ "1": {
+  "guests": [
+   {
+    "name": "Dadi",
+    "family": "Khanna",
+    "age_group": "elder",
+    "wheelchair": true,
+    "relation": "",
+    "id": "g1"
+   },
+   {
+    "name": "Vikram Khanna",
+    "family": "Khanna",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g2"
+   },
+   {
+    "name": "Pooja",
+    "family": "Khanna",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g3"
+   },
+   {
+    "name": "Kunal Khanna",
+    "family": "Khanna",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g4"
+   },
+   {
+    "name": "Nanaji Malhotra",
+    "family": "Malhotra",
+    "age_group": "elder",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g5"
+   },
+   {
+    "name": "Suresh Malhotra",
+    "family": "Malhotra",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g6"
+   },
+   {
+    "name": "Suresh Malhotra guest 1",
+    "family": "Malhotra",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g7"
+   },
+   {
+    "name": "Suresh Malhotra guest 2",
+    "family": "Malhotra",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g8"
+   },
+   {
+    "name": "Suresh Malhotra guest 3",
+    "family": "Malhotra",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g9"
+   },
+   {
+    "name": "Dadu Bose",
+    "family": "Bose",
+    "age_group": "elder",
+    "wheelchair": true,
+    "relation": "",
+    "id": "g10"
+   },
+   {
+    "name": "Amit Bose",
+    "family": "Bose",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g11"
+   },
+   {
+    "name": "Mitali Bose",
+    "family": "Bose",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g12"
+   },
+   {
+    "name": "Rhea Bose",
+    "family": "Bose",
+    "age_group": "child",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g13"
+   },
+   {
+    "name": "Sameer",
+    "family": "Sameer (own group)",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g14"
+   },
+   {
+    "name": "Sameer guest 1",
+    "family": "Sameer (own group)",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g15"
+   },
+   {
+    "name": "Tanya",
+    "family": "Tanya (own group)",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g16"
+   },
+   {
+    "name": "Ishaan",
+    "family": "Ishaan (own group)",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g17"
+   },
+   {
+    "name": "Farah",
+    "family": "Farah (own group)",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g18"
+   },
+   {
+    "name": "Gopal Uncle",
+    "family": "Gopal Uncle (own group)",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g19"
+   },
+   {
+    "name": "Pinky aunty",
+    "family": "Pinky aunty (own group)",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g20"
+   }
+  ],
+  "passing": [
+   {
+    "type": "together",
+    "guests": [
+     "g20",
+     "g1"
+    ],
+    "source": "Pinky aunty ko Dadi ke saath bithana"
+   },
+   {
+    "type": "apart",
+    "guests": [
+     "g14",
+     "g17"
+    ],
+    "source": "Sameer aur Ishaan ko alag rakhna"
+   },
+   {
+    "type": "apart",
+    "guests": [
+     "g19",
+     "g2"
+    ],
+    "source": "Keep Gopal Uncle away from Vikram Khanna"
+   },
+   {
+    "type": "together",
+    "guests": [
+     "g4",
+     "g11"
+    ],
+    "source": "Kunal aur Amit Bose ek hi table pe baithenge"
+   },
+   {
+    "type": "together",
+    "guests": [
+     "g18",
+     "g16"
+    ],
+    "source": "Farah should sit with Tanya"
+   }
+  ],
+  "failing": [
+   [
+    {
+     "type": "together",
+     "guests": [
+      "g1",
+      "g2",
+      "g3",
+      "g4",
+      "g5",
+      "g6",
+      "g11",
+      "g12",
+      "g16"
+     ],
+     "source": "Dadi, Vikram, Pooja, Kunal, Nanaji, Suresh, Amit, Mitali aur Tanya sab ek hi table pe baithenge"
+    }
+   ],
+   [
+    {
+     "type": "apart",
+     "guests": [
+      "g14",
+      "g16",
+      "g17",
+      "g18",
+      "g19"
+     ],
+     "source": "Sameer, Tanya, Ishaan, Farah and Gopal Uncle must all be at different tables"
+    }
+   ],
+   [
+    {
+     "type": "together",
+     "guests": [
+      "g2",
+      "g3",
+      "g4",
+      "g11",
+      "g12"
+     ],
+     "source": "Vikram, Pooja, Kunal, Amit and Mitali sit together."
+    },
+    {
+     "type": "together",
+     "guests": [
+      "g12",
+      "g16",
+      "g17",
+      "g18",
+      "g14"
+     ],
+     "source": "Mitali, Tanya, Ishaan, Farah and Sameer sit together."
+    }
+   ],
+   [
+    {
+     "type": "together",
+     "guests": [
+      "g14",
+      "g17"
+     ],
+     "source": "Sameer sits with Ishaan."
+    },
+    {
+     "type": "together",
+     "guests": [
+      "g17",
+      "g18"
+     ],
+     "source": "Ishaan sits with Farah."
+    },
+    {
+     "type": "apart",
+     "guests": [
+      "g14",
+      "g18"
+     ],
+     "source": "Keep Sameer away from Farah."
+    }
+   ],
+   [
+    {
+     "type": "apart",
+     "guests": [
+      "g1",
+      "g10"
+     ],
+     "source": "Dadi aur Dadu ko alag table pe bithana"
+    }
+   ]
+  ]
+ },
+ "2": {
+  "guests": [
+   {
+    "name": "Dadaji Gill",
+    "family": "Gill",
+    "age_group": "elder",
+    "wheelchair": true,
+    "relation": "",
+    "id": "g1"
+   },
+   {
+    "name": "Balwinder Gill",
+    "family": "Gill",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g2"
+   },
+   {
+    "name": "Manjeet",
+    "family": "Gill",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g3"
+   },
+   {
+    "name": "Jasleen Gill",
+    "family": "Gill",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g4"
+   },
+   {
+    "name": "Naniji Sandhu",
+    "family": "Sandhu",
+    "age_group": "elder",
+    "wheelchair": true,
+    "relation": "",
+    "id": "g5"
+   },
+   {
+    "name": "Gurpreet Sandhu",
+    "family": "Sandhu",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g6"
+   },
+   {
+    "name": "Gurpreet Sandhu guest 1",
+    "family": "Sandhu",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g7"
+   },
+   {
+    "name": "Gurpreet Sandhu guest 2",
+    "family": "Sandhu",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g8"
+   },
+   {
+    "name": "Gurpreet Sandhu guest 3",
+    "family": "Sandhu",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g9"
+   },
+   {
+    "name": "Gurpreet Sandhu guest 4",
+    "family": "Sandhu",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g10"
+   },
+   {
+    "name": "Rajan Arora",
+    "family": "Arora",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g11"
+   },
+   {
+    "name": "Neelam Arora",
+    "family": "Arora",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g12"
+   },
+   {
+    "name": "Kabir Arora",
+    "family": "Arora",
+    "age_group": "child",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g13"
+   },
+   {
+    "name": "Aman",
+    "family": "Aman (own group)",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g14"
+   },
+   {
+    "name": "Aman guest 1",
+    "family": "Aman (own group)",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g15"
+   },
+   {
+    "name": "Nikita",
+    "family": "Nikita (own group)",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g16"
+   },
+   {
+    "name": "Rohan",
+    "family": "Rohan (own group)",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g17"
+   },
+   {
+    "name": "Tara",
+    "family": "Tara (own group)",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g18"
+   },
+   {
+    "name": "Vicky Uncle",
+    "family": "Vicky Uncle (own group)",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g19"
+   },
+   {
+    "name": "Lovely aunty",
+    "family": "Lovely aunty (own group)",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g20"
+   }
+  ],
+  "passing": [
+   {
+    "type": "together",
+    "guests": [
+     "g20",
+     "g5"
+    ],
+    "source": "Lovely aunty ko Naniji Sandhu ke saath bithana"
+   },
+   {
+    "type": "apart",
+    "guests": [
+     "g19",
+     "g11"
+    ],
+    "source": "Vicky Uncle aur Rajan Arora ko door rakhna"
+   },
+   {
+    "type": "together",
+    "guests": [
+     "g16",
+     "g18"
+    ],
+    "source": "Nikita and Tara want to sit together"
+   },
+   {
+    "type": "apart",
+    "guests": [
+     "g14",
+     "g17"
+    ],
+    "source": "Keep Aman away from Rohan"
+   },
+   {
+    "type": "together",
+    "guests": [
+     "g4",
+     "g16"
+    ],
+    "source": "Jasleen should sit with Nikita"
+   }
+  ],
+  "failing": [
+   [
+    {
+     "type": "together",
+     "guests": [
+      "g1",
+      "g2",
+      "g3",
+      "g4",
+      "g5",
+      "g6",
+      "g11",
+      "g12",
+      "g14",
+      "g16",
+      "g18"
+     ],
+     "source": "Dadaji Gill, Balwinder, Manjeet, Jasleen, Naniji Sandhu, Gurpreet, Rajan, Neelam, Aman, Nikita aur Tara sab ek table pe baithenge"
+    }
+   ],
+   [
+    {
+     "type": "apart",
+     "guests": [
+      "g14",
+      "g16",
+      "g17",
+      "g18"
+     ],
+     "source": "Aman, Nikita, Rohan and Tara must all be at different tables"
+    }
+   ],
+   [
+    {
+     "type": "together",
+     "guests": [
+      "g1",
+      "g2",
+      "g3",
+      "g4",
+      "g11",
+      "g12"
+     ],
+     "source": "Dadaji Gill, Balwinder, Manjeet, Jasleen, Rajan and Neelam sit together."
+    },
+    {
+     "type": "together",
+     "guests": [
+      "g12",
+      "g14",
+      "g16",
+      "g17",
+      "g18",
+      "g19"
+     ],
+     "source": "Neelam, Aman, Nikita, Rohan, Tara and Vicky Uncle sit together."
+    }
+   ],
+   [
+    {
+     "type": "together",
+     "guests": [
+      "g14",
+      "g16"
+     ],
+     "source": "Aman sits with Nikita."
+    },
+    {
+     "type": "together",
+     "guests": [
+      "g16",
+      "g19"
+     ],
+     "source": "Nikita sits with Vicky Uncle."
+    },
+    {
+     "type": "apart",
+     "guests": [
+      "g14",
+      "g19"
+     ],
+     "source": "Keep Aman away from Vicky Uncle."
+    }
+   ],
+   [
+    {
+     "type": "apart",
+     "guests": [
+      "g1",
+      "g5"
+     ],
+     "source": "Dadaji Gill aur Naniji Sandhu ko alag table pe bithana"
+    }
+   ]
+  ]
+ },
+ "3": {
+  "guests": [
+   {
+    "name": "Paati",
+    "family": "Iyengar",
+    "age_group": "elder",
+    "wheelchair": true,
+    "relation": "",
+    "id": "g1"
+   },
+   {
+    "name": "Raghavan Iyengar",
+    "family": "Iyengar",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g2"
+   },
+   {
+    "name": "Vasudha",
+    "family": "Iyengar",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g3"
+   },
+   {
+    "name": "Divya Iyengar",
+    "family": "Iyengar",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g4"
+   },
+   {
+    "name": "Thatha Nair",
+    "family": "Nair",
+    "age_group": "elder",
+    "wheelchair": true,
+    "relation": "",
+    "id": "g5"
+   },
+   {
+    "name": "Suresh Nair",
+    "family": "Nair",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g6"
+   },
+   {
+    "name": "Latha Nair",
+    "family": "Nair",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g7"
+   },
+   {
+    "name": "Anu Nair",
+    "family": "Nair",
+    "age_group": "child",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g8"
+   },
+   {
+    "name": "Kiran Reddy",
+    "family": "Reddy",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g9"
+   },
+   {
+    "name": "Kiran Reddy guest 1",
+    "family": "Reddy",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g10"
+   },
+   {
+    "name": "Kiran Reddy guest 2",
+    "family": "Reddy",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g11"
+   },
+   {
+    "name": "Deepak",
+    "family": "Deepak (own group)",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g12"
+   },
+   {
+    "name": "Deepak guest 1",
+    "family": "Deepak (own group)",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g13"
+   },
+   {
+    "name": "Priyanka",
+    "family": "Priyanka (own group)",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g14"
+   },
+   {
+    "name": "Joseph",
+    "family": "Joseph (own group)",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g15"
+   },
+   {
+    "name": "Salma",
+    "family": "Salma (own group)",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g16"
+   },
+   {
+    "name": "Murthy Uncle",
+    "family": "Murthy Uncle (own group)",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g17"
+   },
+   {
+    "name": "Shanti aunty",
+    "family": "Shanti aunty (own group)",
+    "age_group": "adult",
+    "wheelchair": false,
+    "relation": "",
+    "id": "g18"
+   }
+  ],
+  "passing": [
+   {
+    "type": "together",
+    "guests": [
+     "g18",
+     "g1"
+    ],
+    "source": "Shanti aunty should sit with Paati"
+   },
+   {
+    "type": "apart",
+    "guests": [
+     "g17",
+     "g6"
+    ],
+    "source": "Murthy Uncle aur Suresh Nair ko alag rakhna"
+   },
+   {
+    "type": "together",
+    "guests": [
+     "g14",
+     "g16"
+    ],
+    "source": "Priyanka aur Salma saath baithengi"
+   },
+   {
+    "type": "apart",
+    "guests": [
+     "g15",
+     "g12"
+    ],
+    "source": "Keep Joseph away from Deepak"
+   },
+   {
+    "type": "together",
+    "guests": [
+     "g4",
+     "g14"
+    ],
+    "source": "Divya wants to sit with Priyanka"
+   }
+  ],
+  "failing": [
+   [
+    {
+     "type": "together",
+     "guests": [
+      "g1",
+      "g2",
+      "g3",
+      "g4",
+      "g5",
+      "g6",
+      "g7",
+      "g9",
+      "g12"
+     ],
+     "source": "Paati, Raghavan, Vasudha, Divya, Thatha, Suresh, Latha, Kiran aur Deepak sab ek hi table pe baithenge"
+    }
+   ],
+   [
+    {
+     "type": "apart",
+     "guests": [
+      "g12",
+      "g14",
+      "g15",
+      "g16",
+      "g17",
+      "g18"
+     ],
+     "source": "Deepak, Priyanka, Joseph, Salma, Murthy Uncle and Shanti aunty must all be at different tables"
+    }
+   ],
+   [
+    {
+     "type": "together",
+     "guests": [
+      "g2",
+      "g3",
+      "g4",
+      "g6",
+      "g7"
+     ],
+     "source": "Raghavan, Vasudha, Divya, Suresh and Latha sit together."
+    },
+    {
+     "type": "together",
+     "guests": [
+      "g7",
+      "g14",
+      "g15",
+      "g16",
+      "g12"
+     ],
+     "source": "Latha, Priyanka, Joseph, Salma and Deepak sit together."
+    }
+   ],
+   [
+    {
+     "type": "together",
+     "guests": [
+      "g12",
+      "g15"
+     ],
+     "source": "Deepak sits with Joseph."
+    },
+    {
+     "type": "together",
+     "guests": [
+      "g15",
+      "g17"
+     ],
+     "source": "Joseph sits with Murthy Uncle."
+    },
+    {
+     "type": "apart",
+     "guests": [
+      "g12",
+      "g17"
+     ],
+     "source": "Keep Deepak away from Murthy Uncle."
+    }
+   ],
+   [
+    {
+     "type": "apart",
+     "guests": [
+      "g1",
+      "g5"
+     ],
+     "source": "Paati aur Thatha ko alag table pe bithana"
+    }
+   ]
+  ]
+ },
+ "4": {
+  "guests": [
+   {
+    "id": "g1",
+    "name": "Nani Siddiqui",
+    "family": "Siddiqui",
+    "age_group": "elder",
+    "wheelchair": true
+   },
+   {
+    "id": "g2",
+    "name": "Faisal Siddiqui",
+    "family": "Siddiqui",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g3",
+    "name": "Rukhsar Siddiqui",
+    "family": "Siddiqui",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g4",
+    "name": "Zaid Siddiqui",
+    "family": "Siddiqui",
+    "age_group": "child",
+    "wheelchair": false
+   },
+   {
+    "id": "g5",
+    "name": "Dada Qureshi",
+    "family": "Qureshi",
+    "age_group": "elder",
+    "wheelchair": true
+   },
+   {
+    "id": "g6",
+    "name": "Tariq Qureshi",
+    "family": "Qureshi",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g7",
+    "name": "Nazia Qureshi",
+    "family": "Qureshi",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g8",
+    "name": "Hamza Qureshi",
+    "family": "Qureshi",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g9",
+    "name": "Dadi Ansari",
+    "family": "Ansari",
+    "age_group": "elder",
+    "wheelchair": false
+   },
+   {
+    "id": "g10",
+    "name": "Javed Ansari",
+    "family": "Ansari",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g11",
+    "name": "Shabana Ansari",
+    "family": "Ansari",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g12",
+    "name": "Bilal Ansari",
+    "family": "Ansari",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g13",
+    "name": "Alia Ansari",
+    "family": "Ansari",
+    "age_group": "child",
+    "wheelchair": false
+   },
+   {
+    "id": "g14",
+    "name": "Arif Khan",
+    "family": "Khan",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g15",
+    "name": "Mehnaz Khan",
+    "family": "Khan",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g16",
+    "name": "Rehan Khan",
+    "family": "Khan",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g17",
+    "name": "Sana Khan",
+    "family": "Khan",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g18",
+    "name": "Nana Mirza",
+    "family": "Mirza",
+    "age_group": "elder",
+    "wheelchair": false
+   },
+   {
+    "id": "g19",
+    "name": "Waseem Mirza",
+    "family": "Mirza",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g20",
+    "name": "Farida Mirza",
+    "family": "Mirza",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g21",
+    "name": "Irfan Sheikh",
+    "family": "Sheikh",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g22",
+    "name": "Huma Sheikh",
+    "family": "Sheikh",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g23",
+    "name": "Danish Sheikh",
+    "family": "Sheikh",
+    "age_group": "child",
+    "wheelchair": false
+   },
+   {
+    "id": "g24",
+    "name": "Rahul Verma",
+    "family": "Rahul Verma",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g25",
+    "name": "Sneha Pillai",
+    "family": "Sneha Pillai",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g26",
+    "name": "David Thomas",
+    "family": "David Thomas",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g27",
+    "name": "Ayesha Noor",
+    "family": "Ayesha Noor",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g28",
+    "name": "Kavya Rao",
+    "family": "Kavya Rao",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g29",
+    "name": "Nadeem Akhtar",
+    "family": "Nadeem Akhtar",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g30",
+    "name": "Yusuf Baig",
+    "family": "Yusuf Baig",
+    "age_group": "adult",
+    "wheelchair": false
+   }
+  ],
+  "passing": [
+   {
+    "type": "apart",
+    "guests": [
+     "g10",
+     "g21"
+    ],
+    "source": "Keep Javed Ansari away from Irfan Sheikh"
+   },
+   {
+    "type": "together",
+    "guests": [
+     "g25",
+     "g28"
+    ],
+    "source": "Sneha Pillai aur Kavya Rao saath baithengi"
+   },
+   {
+    "type": "apart",
+    "guests": [
+     "g29",
+     "g30"
+    ],
+    "source": "Nadeem Akhtar aur Yusuf Baig ko alag rakhna"
+   },
+   {
+    "type": "together",
+    "guests": [
+     "g27",
+     "g17"
+    ],
+    "source": "Ayesha Noor should sit with Sana Khan"
+   },
+   {
+    "type": "together",
+    "guests": [
+     "g26",
+     "g24"
+    ],
+    "source": "David Thomas sits with Rahul Verma"
+   }
+  ],
+  "failing": [
+   [
+    {
+     "type": "together",
+     "guests": [
+      "g24",
+      "g25",
+      "g26",
+      "g27",
+      "g28",
+      "g29",
+      "g30",
+      "g14",
+      "g16"
+     ],
+     "source": "Rahul Verma, Sneha Pillai, David Thomas, Ayesha Noor, Kavya Rao, Nadeem Akhtar, Yusuf Baig, Arif Khan and Rehan Khan must all sit at one table"
+    }
+   ],
+   [
+    {
+     "type": "apart",
+     "guests": [
+      "g24",
+      "g25",
+      "g26",
+      "g27",
+      "g28",
+      "g29"
+     ],
+     "source": "Rahul Verma, Sneha Pillai, David Thomas, Ayesha Noor, Kavya Rao and Nadeem Akhtar must all be at different tables"
+    }
+   ],
+   [
+    {
+     "type": "together",
+     "guests": [
+      "g24",
+      "g25",
+      "g26",
+      "g27",
+      "g28"
+     ],
+     "source": "Rahul Verma, Sneha Pillai, David Thomas, Ayesha Noor and Kavya Rao sit together."
+    },
+    {
+     "type": "together",
+     "guests": [
+      "g28",
+      "g29",
+      "g30",
+      "g14",
+      "g16"
+     ],
+     "source": "Kavya Rao, Nadeem Akhtar, Yusuf Baig, Arif Khan and Rehan Khan sit together."
+    }
+   ],
+   [
+    {
+     "type": "together",
+     "guests": [
+      "g24",
+      "g26"
+     ],
+     "source": "Rahul Verma sits with David Thomas."
+    },
+    {
+     "type": "together",
+     "guests": [
+      "g26",
+      "g30"
+     ],
+     "source": "David Thomas sits with Yusuf Baig."
+    },
+    {
+     "type": "apart",
+     "guests": [
+      "g24",
+      "g30"
+     ],
+     "source": "Keep Rahul Verma away from Yusuf Baig."
+    }
+   ],
+   [
+    {
+     "type": "apart",
+     "guests": [
+      "g1",
+      "g5"
+     ],
+     "source": "Nani Siddiqui aur Dada Qureshi ko alag table pe bithana"
+    }
+   ]
+  ]
+ },
+ "5": {
+  "guests": [
+   {
+    "id": "g1",
+    "name": "Aai Patil",
+    "family": "Patil",
+    "age_group": "elder",
+    "wheelchair": true
+   },
+   {
+    "id": "g2",
+    "name": "Sanjay Patil",
+    "family": "Patil",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g3",
+    "name": "Vaishali Patil",
+    "family": "Patil",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g4",
+    "name": "Omkar Patil",
+    "family": "Patil",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g5",
+    "name": "Ba Desai",
+    "family": "Desai",
+    "age_group": "elder",
+    "wheelchair": true
+   },
+   {
+    "id": "g6",
+    "name": "Hitesh Desai",
+    "family": "Desai",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g7",
+    "name": "Komal Desai",
+    "family": "Desai",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g8",
+    "name": "Jignesh Desai",
+    "family": "Desai",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g9",
+    "name": "Dada Shah",
+    "family": "Shah",
+    "age_group": "elder",
+    "wheelchair": false
+   },
+   {
+    "id": "g10",
+    "name": "Nilesh Shah",
+    "family": "Shah",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g11",
+    "name": "Bhavna Shah",
+    "family": "Shah",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g12",
+    "name": "Krish Shah",
+    "family": "Shah",
+    "age_group": "child",
+    "wheelchair": false
+   },
+   {
+    "id": "g13",
+    "name": "Mahi Shah",
+    "family": "Shah",
+    "age_group": "child",
+    "wheelchair": false
+   },
+   {
+    "id": "g14",
+    "name": "Nana Kulkarni",
+    "family": "Kulkarni",
+    "age_group": "elder",
+    "wheelchair": false
+   },
+   {
+    "id": "g15",
+    "name": "Prakash Kulkarni",
+    "family": "Kulkarni",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g16",
+    "name": "Swati Kulkarni",
+    "family": "Kulkarni",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g17",
+    "name": "Aniket Kulkarni",
+    "family": "Kulkarni",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g18",
+    "name": "Dadi Joshi",
+    "family": "Joshi",
+    "age_group": "elder",
+    "wheelchair": false
+   },
+   {
+    "id": "g19",
+    "name": "Mahesh Joshi",
+    "family": "Joshi",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g20",
+    "name": "Rekha Joshi",
+    "family": "Joshi",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g21",
+    "name": "Tejas Joshi",
+    "family": "Joshi",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g22",
+    "name": "Isha Joshi",
+    "family": "Joshi",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g23",
+    "name": "Nani Mehta",
+    "family": "Mehta",
+    "age_group": "elder",
+    "wheelchair": false
+   },
+   {
+    "id": "g24",
+    "name": "Paresh Mehta",
+    "family": "Mehta",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g25",
+    "name": "Hetal Mehta",
+    "family": "Mehta",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g26",
+    "name": "Yash Mehta",
+    "family": "Mehta",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g27",
+    "name": "Ganesh Pawar",
+    "family": "Pawar",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g28",
+    "name": "Sunanda Pawar",
+    "family": "Pawar",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g29",
+    "name": "Rutuja Pawar",
+    "family": "Pawar",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g30",
+    "name": "Sahil Pawar",
+    "family": "Pawar",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g31",
+    "name": "Ashok Trivedi",
+    "family": "Trivedi",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g32",
+    "name": "Meena Trivedi",
+    "family": "Trivedi",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g33",
+    "name": "Chirag Trivedi",
+    "family": "Trivedi",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g34",
+    "name": "Pari Trivedi",
+    "family": "Trivedi",
+    "age_group": "child",
+    "wheelchair": false
+   },
+   {
+    "id": "g35",
+    "name": "Vijay Bhosale",
+    "family": "Bhosale",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g36",
+    "name": "Lata Bhosale",
+    "family": "Bhosale",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g37",
+    "name": "Akash Bhosale",
+    "family": "Bhosale",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g38",
+    "name": "Dilip Parekh",
+    "family": "Parekh",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g39",
+    "name": "Jyoti Parekh",
+    "family": "Parekh",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g40",
+    "name": "Nirav Parekh",
+    "family": "Parekh",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g41",
+    "name": "Diya Parekh",
+    "family": "Parekh",
+    "age_group": "child",
+    "wheelchair": false
+   },
+   {
+    "id": "g42",
+    "name": "Ramesh Naik",
+    "family": "Naik",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g43",
+    "name": "Usha Naik",
+    "family": "Naik",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g44",
+    "name": "Sagar Naik",
+    "family": "Naik",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g45",
+    "name": "Pooja Naik",
+    "family": "Naik",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g46",
+    "name": "Kirit Gandhi",
+    "family": "Gandhi",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g47",
+    "name": "Sonal Gandhi",
+    "family": "Gandhi",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g48",
+    "name": "Harsh Gandhi",
+    "family": "Gandhi",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g49",
+    "name": "Aarti Singh",
+    "family": "Aarti Singh",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g50",
+    "name": "Manav Kapoor",
+    "family": "Manav Kapoor",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g51",
+    "name": "Leena George",
+    "family": "Leena George",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g52",
+    "name": "Farhan Ali",
+    "family": "Farhan Ali",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g53",
+    "name": "Nisha Iyer",
+    "family": "Nisha Iyer",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g54",
+    "name": "Varun Sethi",
+    "family": "Varun Sethi",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g55",
+    "name": "Tina Dsouza",
+    "family": "Tina Dsouza",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g56",
+    "name": "Gaurav Bansal",
+    "family": "Gaurav Bansal",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g57",
+    "name": "Mitesh Solanki",
+    "family": "Mitesh Solanki",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g58",
+    "name": "Shreya Ghosh",
+    "family": "Shreya Ghosh",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g59",
+    "name": "Karan Malhotra",
+    "family": "Karan Malhotra",
+    "age_group": "adult",
+    "wheelchair": false
+   },
+   {
+    "id": "g60",
+    "name": "Anjali Menon",
+    "family": "Anjali Menon",
+    "age_group": "adult",
+    "wheelchair": false
+   }
+  ],
+  "passing": [
+   {
+    "type": "apart",
+    "guests": [
+     "g10",
+     "g19"
+    ],
+    "source": "Keep Nilesh Shah away from Mahesh Joshi"
+   },
+   {
+    "type": "together",
+    "guests": [
+     "g49",
+     "g53"
+    ],
+    "source": "Aarti Singh aur Nisha Iyer saath baithengi"
+   },
+   {
+    "type": "apart",
+    "guests": [
+     "g27",
+     "g35"
+    ],
+    "source": "Ganesh Pawar aur Vijay Bhosale ko door rakhna"
+   },
+   {
+    "type": "together",
+    "guests": [
+     "g18",
+     "g23"
+    ],
+    "source": "Dadi Joshi should sit with Nani Mehta"
+   },
+   {
+    "type": "together",
+    "guests": [
+     "g54",
+     "g56",
+     "g59"
+    ],
+    "source": "Varun Sethi, Gaurav Bansal and Karan Malhotra want one table"
+   }
+  ],
+  "failing": [
+   [
+    {
+     "type": "together",
+     "guests": [
+      "g49",
+      "g50",
+      "g51",
+      "g52",
+      "g53",
+      "g54",
+      "g55",
+      "g56",
+      "g57"
+     ],
+     "source": "Aarti Singh, Manav Kapoor, Leena George, Farhan Ali, Nisha Iyer, Varun Sethi, Tina Dsouza, Gaurav Bansal and Mitesh Solanki must all sit at one table"
+    }
+   ],
+   [
+    {
+     "type": "apart",
+     "guests": [
+      "g49",
+      "g50",
+      "g51",
+      "g52",
+      "g53",
+      "g54",
+      "g55",
+      "g56",
+      "g57",
+      "g58",
+      "g59"
+     ],
+     "source": "Aarti Singh, Manav Kapoor, Leena George, Farhan Ali, Nisha Iyer, Varun Sethi, Tina Dsouza, Gaurav Bansal, Mitesh Solanki, Shreya Ghosh and Karan Malhotra must all be at different tables"
+    }
+   ],
+   [
+    {
+     "type": "together",
+     "guests": [
+      "g49",
+      "g50",
+      "g51",
+      "g52",
+      "g53"
+     ],
+     "source": "Aarti Singh, Manav Kapoor, Leena George, Farhan Ali and Nisha Iyer sit together."
+    },
+    {
+     "type": "together",
+     "guests": [
+      "g53",
+      "g54",
+      "g55",
+      "g56",
+      "g57"
+     ],
+     "source": "Nisha Iyer, Varun Sethi, Tina Dsouza, Gaurav Bansal and Mitesh Solanki sit together."
+    }
+   ],
+   [
+    {
+     "type": "together",
+     "guests": [
+      "g52",
+      "g50"
+     ],
+     "source": "Farhan Ali sits with Manav Kapoor."
+    },
+    {
+     "type": "together",
+     "guests": [
+      "g50",
+      "g58"
+     ],
+     "source": "Manav Kapoor sits with Shreya Ghosh."
+    },
+    {
+     "type": "apart",
+     "guests": [
+      "g52",
+      "g58"
+     ],
+     "source": "Keep Farhan Ali away from Shreya Ghosh."
+    }
+   ],
+   [
+    {
+     "type": "apart",
+     "guests": [
+      "g1",
+      "g5"
+     ],
+     "source": "Aai Patil aur Ba Desai ko alag table pe bithana"
+    }
+   ]
+  ]
+ }
+}

@@ -1,0 +1,493 @@
+[
+ {
+  "id": 1,
+  "title": "Ananya & Rohit",
+  "file": "1-ananya-rohit.jpg",
+  "kind": "photo",
+  "guests": 20,
+  "venue": {
+   "tables": 4,
+   "seats_per_table": 8,
+   "warm_tables": 2,
+   "draughty_tables": 1,
+   "every_nth_accessible": 4
+  },
+  "passing": [
+   {
+    "text": "Pinky aunty ko Dadi ke saath bithana",
+    "rules": [
+     {
+      "type": "together",
+      "guests": [
+       "Pinky aunty",
+       "Dadi"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Sameer aur Ishaan ko alag rakhna",
+    "rules": [
+     {
+      "type": "apart",
+      "guests": [
+       "Sameer",
+       "Ishaan"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Farah should sit with Tanya",
+    "rules": [
+     {
+      "type": "together",
+      "guests": [
+       "Farah",
+       "Tanya"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Keep Gopal Uncle away from Vikram Khanna",
+    "rules": [
+     {
+      "type": "apart",
+      "guests": [
+       "Gopal Uncle",
+       "Vikram Khanna"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Kunal aur Amit Bose ek hi table pe baithenge",
+    "rules": [
+     {
+      "type": "together",
+      "guests": [
+       "Kunal Khanna",
+       "Amit Bose"
+      ]
+     }
+    ]
+   }
+  ],
+  "failing": [
+   {
+    "text": "Dadi, Vikram, Pooja, Kunal, Nanaji, Suresh, Amit, Mitali aur Tanya sab ek hi table pe baithenge",
+    "why": "9 people at one table, but a table has 8 seats"
+   },
+   {
+    "text": "Sameer, Tanya, Ishaan, Farah and Gopal Uncle must all be at different tables",
+    "why": "5 people at 5 different tables, but there are only 4 tables"
+   },
+   {
+    "text": "Vikram, Pooja, Kunal, Amit and Mitali sit together. Mitali, Tanya, Ishaan, Farah and Sameer sit together",
+    "why": "Mitali is in both groups, so all 9 people need one table of 8"
+   },
+   {
+    "text": "Sameer sits with Ishaan. Ishaan sits with Farah. Keep Sameer away from Farah",
+    "why": "a chain: the first two wishes put Sameer and Farah at one table"
+   },
+   {
+    "text": "Dadi aur Dadu ko alag table pe bithana",
+    "why": "both use wheelchairs, and only Table 1 is accessible"
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "title": "Simran & Harpreet",
+  "file": "2-simran-harpreet.jpg",
+  "kind": "photo",
+  "guests": 20,
+  "venue": {
+   "tables": 3,
+   "seats_per_table": 10,
+   "warm_tables": 1,
+   "draughty_tables": 1,
+   "every_nth_accessible": 3
+  },
+  "passing": [
+   {
+    "text": "Lovely aunty ko Naniji Sandhu ke saath bithana",
+    "rules": [
+     {
+      "type": "together",
+      "guests": [
+       "Lovely aunty",
+       "Naniji Sandhu"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Vicky Uncle aur Rajan Arora ko door rakhna",
+    "rules": [
+     {
+      "type": "apart",
+      "guests": [
+       "Vicky Uncle",
+       "Rajan Arora"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Nikita and Tara want to sit together",
+    "rules": [
+     {
+      "type": "together",
+      "guests": [
+       "Nikita",
+       "Tara"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Keep Aman away from Rohan",
+    "rules": [
+     {
+      "type": "apart",
+      "guests": [
+       "Aman",
+       "Rohan"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Jasleen should sit with Nikita",
+    "rules": [
+     {
+      "type": "together",
+      "guests": [
+       "Jasleen Gill",
+       "Nikita"
+      ]
+     }
+    ]
+   }
+  ],
+  "failing": [
+   {
+    "text": "Dadaji Gill, Balwinder, Manjeet, Jasleen, Naniji Sandhu, Gurpreet, Rajan, Neelam, Aman, Nikita aur Tara sab ek table pe baithenge",
+    "why": "11 people at one table, but a table has 10 seats"
+   },
+   {
+    "text": "Aman, Nikita, Rohan and Tara must all be at different tables",
+    "why": "4 people at 4 different tables, but there are only 3 tables"
+   },
+   {
+    "text": "Dadaji Gill, Balwinder, Manjeet, Jasleen, Rajan and Neelam sit together. Neelam, Aman, Nikita, Rohan, Tara and Vicky Uncle sit together",
+    "why": "Neelam is in both groups, so all 11 people need one table of 10"
+   },
+   {
+    "text": "Aman sits with Nikita. Nikita sits with Vicky Uncle. Keep Aman away from Vicky Uncle",
+    "why": "a chain: the first two wishes put Aman and Vicky Uncle at one table"
+   },
+   {
+    "text": "Dadaji Gill aur Naniji Sandhu ko alag table pe bithana",
+    "why": "both use wheelchairs, and only Table 1 is accessible"
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "title": "Meenakshi & Arvind",
+  "file": "3-meenakshi-arvind.jpg",
+  "kind": "photo",
+  "guests": 18,
+  "venue": {
+   "tables": 5,
+   "seats_per_table": 8,
+   "warm_tables": 2,
+   "draughty_tables": 1,
+   "every_nth_accessible": 5
+  },
+  "passing": [
+   {
+    "text": "Shanti aunty should sit with Paati",
+    "rules": [
+     {
+      "type": "together",
+      "guests": [
+       "Shanti aunty",
+       "Paati"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Murthy Uncle aur Suresh Nair ko alag rakhna",
+    "rules": [
+     {
+      "type": "apart",
+      "guests": [
+       "Murthy Uncle",
+       "Suresh Nair"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Priyanka aur Salma saath baithengi",
+    "rules": [
+     {
+      "type": "together",
+      "guests": [
+       "Priyanka",
+       "Salma"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Keep Joseph away from Deepak",
+    "rules": [
+     {
+      "type": "apart",
+      "guests": [
+       "Joseph",
+       "Deepak"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Divya wants to sit with Priyanka",
+    "rules": [
+     {
+      "type": "together",
+      "guests": [
+       "Divya Iyengar",
+       "Priyanka"
+      ]
+     }
+    ]
+   }
+  ],
+  "failing": [
+   {
+    "text": "Paati, Raghavan, Vasudha, Divya, Thatha, Suresh, Latha, Kiran aur Deepak sab ek hi table pe baithenge",
+    "why": "9 people at one table, but a table has 8 seats"
+   },
+   {
+    "text": "Deepak, Priyanka, Joseph, Salma, Murthy Uncle and Shanti aunty must all be at different tables",
+    "why": "6 people at 6 different tables, but there are only 5 tables"
+   },
+   {
+    "text": "Raghavan, Vasudha, Divya, Suresh and Latha sit together. Latha, Priyanka, Joseph, Salma and Deepak sit together",
+    "why": "Latha is in both groups, so all 9 people need one table of 8"
+   },
+   {
+    "text": "Deepak sits with Joseph. Joseph sits with Murthy Uncle. Keep Deepak away from Murthy Uncle",
+    "why": "a chain: the first two wishes put Deepak and Murthy Uncle at one table"
+   },
+   {
+    "text": "Paati aur Thatha ko alag table pe bithana",
+    "why": "both use wheelchairs, and only Table 1 is accessible"
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "title": "Fatima & Imran",
+  "file": "4-fatima-imran.csv",
+  "kind": "csv",
+  "guests": 30,
+  "venue": {
+   "tables": 5,
+   "seats_per_table": 8,
+   "warm_tables": 2,
+   "draughty_tables": 1,
+   "every_nth_accessible": 5
+  },
+  "passing": [
+   {
+    "text": "Keep Javed Ansari away from Irfan Sheikh",
+    "rules": [
+     {
+      "type": "apart",
+      "guests": [
+       "Javed Ansari",
+       "Irfan Sheikh"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Sneha Pillai aur Kavya Rao saath baithengi",
+    "rules": [
+     {
+      "type": "together",
+      "guests": [
+       "Sneha Pillai",
+       "Kavya Rao"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Nadeem Akhtar aur Yusuf Baig ko alag rakhna",
+    "rules": [
+     {
+      "type": "apart",
+      "guests": [
+       "Nadeem Akhtar",
+       "Yusuf Baig"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Ayesha Noor should sit with Sana Khan",
+    "rules": [
+     {
+      "type": "together",
+      "guests": [
+       "Ayesha Noor",
+       "Sana Khan"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "David Thomas sits with Rahul Verma",
+    "rules": [
+     {
+      "type": "together",
+      "guests": [
+       "David Thomas",
+       "Rahul Verma"
+      ]
+     }
+    ]
+   }
+  ],
+  "failing": [
+   {
+    "text": "Rahul Verma, Sneha Pillai, David Thomas, Ayesha Noor, Kavya Rao, Nadeem Akhtar, Yusuf Baig, Arif Khan and Rehan Khan must all sit at one table",
+    "why": "9 people at one table, but a table has 8 seats"
+   },
+   {
+    "text": "Rahul Verma, Sneha Pillai, David Thomas, Ayesha Noor, Kavya Rao and Nadeem Akhtar must all be at different tables",
+    "why": "6 people at 6 different tables, but there are only 5 tables"
+   },
+   {
+    "text": "Rahul Verma, Sneha Pillai, David Thomas, Ayesha Noor and Kavya Rao sit together. Kavya Rao, Nadeem Akhtar, Yusuf Baig, Arif Khan and Rehan Khan sit together",
+    "why": "Kavya Rao is in both groups, so all 9 people need one table of 8"
+   },
+   {
+    "text": "Rahul Verma sits with David Thomas. David Thomas sits with Yusuf Baig. Keep Rahul Verma away from Yusuf Baig",
+    "why": "a chain: the first two wishes put Rahul and Yusuf at one table"
+   },
+   {
+    "text": "Nani Siddiqui aur Dada Qureshi ko alag table pe bithana",
+    "why": "both use wheelchairs, and only Table 1 is accessible"
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "title": "Riya & Aditya",
+  "file": "5-riya-aditya.csv",
+  "kind": "csv",
+  "guests": 60,
+  "venue": {
+   "tables": 10,
+   "seats_per_table": 8,
+   "warm_tables": 3,
+   "draughty_tables": 2,
+   "every_nth_accessible": 10
+  },
+  "passing": [
+   {
+    "text": "Keep Nilesh Shah away from Mahesh Joshi",
+    "rules": [
+     {
+      "type": "apart",
+      "guests": [
+       "Nilesh Shah",
+       "Mahesh Joshi"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Aarti Singh aur Nisha Iyer saath baithengi",
+    "rules": [
+     {
+      "type": "together",
+      "guests": [
+       "Aarti Singh",
+       "Nisha Iyer"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Ganesh Pawar aur Vijay Bhosale ko door rakhna",
+    "rules": [
+     {
+      "type": "apart",
+      "guests": [
+       "Ganesh Pawar",
+       "Vijay Bhosale"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Dadi Joshi should sit with Nani Mehta",
+    "rules": [
+     {
+      "type": "together",
+      "guests": [
+       "Dadi Joshi",
+       "Nani Mehta"
+      ]
+     }
+    ]
+   },
+   {
+    "text": "Varun Sethi, Gaurav Bansal and Karan Malhotra want one table",
+    "rules": [
+     {
+      "type": "together",
+      "guests": [
+       "Varun Sethi",
+       "Gaurav Bansal",
+       "Karan Malhotra"
+      ]
+     }
+    ]
+   }
+  ],
+  "failing": [
+   {
+    "text": "Aarti Singh, Manav Kapoor, Leena George, Farhan Ali, Nisha Iyer, Varun Sethi, Tina Dsouza, Gaurav Bansal and Mitesh Solanki must all sit at one table",
+    "why": "9 people at one table, but a table has 8 seats"
+   },
+   {
+    "text": "Aarti Singh, Manav Kapoor, Leena George, Farhan Ali, Nisha Iyer, Varun Sethi, Tina Dsouza, Gaurav Bansal, Mitesh Solanki, Shreya Ghosh and Karan Malhotra must all be at different tables",
+    "why": "11 people at 11 different tables, but there are only 10 tables"
+   },
+   {
+    "text": "Aarti Singh, Manav Kapoor, Leena George, Farhan Ali and Nisha Iyer sit together. Nisha Iyer, Varun Sethi, Tina Dsouza, Gaurav Bansal and Mitesh Solanki sit together",
+    "why": "Nisha Iyer is in both groups, so all 9 people need one table of 8"
+   },
+   {
+    "text": "Farhan Ali sits with Manav Kapoor. Manav Kapoor sits with Shreya Ghosh. Keep Farhan Ali away from Shreya Ghosh",
+    "why": "a chain: the first two wishes put Farhan and Shreya at one table"
+   },
+   {
+    "text": "Aai Patil aur Ba Desai ko alag table pe bithana",
+    "why": "both use wheelchairs, and only Table 1 is accessible"
+   }
+  ]
+ }
+]

@@ -1,8 +1,8 @@
 # Test results
 
-Run on 2026-12-18 14:02 (local time) against the deployed API in `ap-south-1`.
+Run on 2026-12-18 14:20 (local time) against the deployed API in `ap-south-1`.
 
-**165 passed, 0 failed** in 55 s.
+**228 passed, 0 failed**, run as 7 parallel parts in about 50 s.
 
 | File | Passed | Failed | What it covers |
 |---|---|---|---|
@@ -12,6 +12,7 @@ Run on 2026-12-18 14:02 (local time) against the deployed API in `ap-south-1`.
 | `test_live_photos.py` | 17 | 0 | LIVE: both sample photos through the deployed API and real AI, Hinglish rules, full plan |
 | `test_solver.py` | 8 | 0 | Original solver checks (400-guest wedding, late RSVP, feuds, lonely guests, head counts) |
 | `test_solver_cases.py` | 43 | 0 | Solver under many conditions: capacity, families, elders/warmth, wheelchairs, rules, late RSVPs, random weddings; impossible and clashing rules named instantly |
+| `test_try_it.py` | 63 | 0 | The evaluator kit in [`try-it/`](../../try-it/README.md): 5 lists, 25 passing and 25 failing rules; 30 of these run LIVE |
 
 Full output: [`pytest-output.txt`](pytest-output.txt) · machine-readable: [`junit.xml`](junit.xml)
 

@@ -170,5 +170,128 @@ tests/test_solver_cases.py::test_clash_through_a_chain_of_together_rules PASSED 
 tests/test_solver_cases.py::test_wheelchair_group_bigger_than_accessible_tables_is_named PASSED [ 99%]
 tests/test_solver_cases.py::test_two_separate_problems_are_both_reported PASSED [100%]
 
-- generated xml file: shaadi-seating\backend\test-results\junit.xml -
-============================ 165 passed in 54.60s =============================
+- generated xml file: C:\Users\BIT\AppData\Local\Temp\claude\s\588858494709\scratchpad\j0.xml -
+============================ 165 passed in 36.89s =============================
+
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-8.4.2, pluggy-1.6.0 -- C:\Program Files\Python313\python.exe
+rootdir: shaadi-seating/backend
+plugins: anyio-3.7.1, timeout-2.4.0
+collecting ... collected 63 items / 62 deselected / 1 selected
+
+tests/test_try_it.py::test_guide_shows_every_file_and_rule PASSED        [100%]
+
+- generated xml file: C:\Users\BIT\AppData\Local\Temp\claude\s\588858494709\scratchpad\j6.xml -
+====================== 1 passed, 62 deselected in 2.38s =======================
+
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-8.4.2, pluggy-1.6.0 -- C:\Program Files\Python313\python.exe
+rootdir: shaadi-seating/backend
+plugins: anyio-3.7.1, timeout-2.4.0
+collecting ... collected 63 items / 51 deselected / 12 selected
+
+tests/test_try_it.py::test_five_passing_rules_give_a_valid_plan[test1] PASSED [  8%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test1-fail1] PASSED [ 16%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test1-fail2] PASSED [ 25%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test1-fail3] PASSED [ 33%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test1-fail4] PASSED [ 41%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test1-fail5] PASSED [ 50%]
+tests/test_try_it.py::test_live_list_and_passing_rules[test1] PASSED     [ 58%]
+tests/test_try_it.py::test_live_failing_rule[test1-fail1] PASSED         [ 66%]
+tests/test_try_it.py::test_live_failing_rule[test1-fail2] PASSED         [ 75%]
+tests/test_try_it.py::test_live_failing_rule[test1-fail3] PASSED         [ 83%]
+tests/test_try_it.py::test_live_failing_rule[test1-fail4] PASSED         [ 91%]
+tests/test_try_it.py::test_live_failing_rule[test1-fail5] PASSED         [100%]
+
+- generated xml file: C:\Users\BIT\AppData\Local\Temp\claude\s\588858494709\scratchpad\j1.xml -
+===================== 12 passed, 51 deselected in 22.29s ======================
+
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-8.4.2, pluggy-1.6.0 -- C:\Program Files\Python313\python.exe
+rootdir: shaadi-seating/backend
+plugins: anyio-3.7.1, timeout-2.4.0
+collecting ... collected 63 items / 51 deselected / 12 selected
+
+tests/test_try_it.py::test_five_passing_rules_give_a_valid_plan[test2] PASSED [  8%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test2-fail1] PASSED [ 16%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test2-fail2] PASSED [ 25%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test2-fail3] PASSED [ 33%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test2-fail4] PASSED [ 41%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test2-fail5] PASSED [ 50%]
+tests/test_try_it.py::test_live_list_and_passing_rules[test2] PASSED     [ 58%]
+tests/test_try_it.py::test_live_failing_rule[test2-fail1] PASSED         [ 66%]
+tests/test_try_it.py::test_live_failing_rule[test2-fail2] PASSED         [ 75%]
+tests/test_try_it.py::test_live_failing_rule[test2-fail3] PASSED         [ 83%]
+tests/test_try_it.py::test_live_failing_rule[test2-fail4] PASSED         [ 91%]
+tests/test_try_it.py::test_live_failing_rule[test2-fail5] PASSED         [100%]
+
+- generated xml file: C:\Users\BIT\AppData\Local\Temp\claude\s\588858494709\scratchpad\j2.xml -
+===================== 12 passed, 51 deselected in 22.72s ======================
+
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-8.4.2, pluggy-1.6.0 -- C:\Program Files\Python313\python.exe
+rootdir: shaadi-seating/backend
+plugins: anyio-3.7.1, timeout-2.4.0
+collecting ... collected 63 items / 51 deselected / 12 selected
+
+tests/test_try_it.py::test_five_passing_rules_give_a_valid_plan[test3] PASSED [  8%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test3-fail1] PASSED [ 16%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test3-fail2] PASSED [ 25%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test3-fail3] PASSED [ 33%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test3-fail4] PASSED [ 41%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test3-fail5] PASSED [ 50%]
+tests/test_try_it.py::test_live_list_and_passing_rules[test3] PASSED     [ 58%]
+tests/test_try_it.py::test_live_failing_rule[test3-fail1] PASSED         [ 66%]
+tests/test_try_it.py::test_live_failing_rule[test3-fail2] PASSED         [ 75%]
+tests/test_try_it.py::test_live_failing_rule[test3-fail3] PASSED         [ 83%]
+tests/test_try_it.py::test_live_failing_rule[test3-fail4] PASSED         [ 91%]
+tests/test_try_it.py::test_live_failing_rule[test3-fail5] PASSED         [100%]
+
+- generated xml file: C:\Users\BIT\AppData\Local\Temp\claude\s\588858494709\scratchpad\j3.xml -
+===================== 12 passed, 51 deselected in 22.10s ======================
+
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-8.4.2, pluggy-1.6.0 -- C:\Program Files\Python313\python.exe
+rootdir: shaadi-seating/backend
+plugins: anyio-3.7.1, timeout-2.4.0
+collecting ... collected 63 items / 50 deselected / 13 selected
+
+tests/test_try_it.py::test_csv_head_count[test4] PASSED                  [  7%]
+tests/test_try_it.py::test_five_passing_rules_give_a_valid_plan[test4] PASSED [ 15%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test4-fail1] PASSED [ 23%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test4-fail2] PASSED [ 30%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test4-fail3] PASSED [ 38%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test4-fail4] PASSED [ 46%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test4-fail5] PASSED [ 53%]
+tests/test_try_it.py::test_live_list_and_passing_rules[test4] PASSED     [ 61%]
+tests/test_try_it.py::test_live_failing_rule[test4-fail1] PASSED         [ 69%]
+tests/test_try_it.py::test_live_failing_rule[test4-fail2] PASSED         [ 76%]
+tests/test_try_it.py::test_live_failing_rule[test4-fail3] PASSED         [ 84%]
+tests/test_try_it.py::test_live_failing_rule[test4-fail4] PASSED         [ 92%]
+tests/test_try_it.py::test_live_failing_rule[test4-fail5] PASSED         [100%]
+
+- generated xml file: C:\Users\BIT\AppData\Local\Temp\claude\s\588858494709\scratchpad\j4.xml -
+===================== 13 passed, 50 deselected in 15.59s ======================
+
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-8.4.2, pluggy-1.6.0 -- C:\Program Files\Python313\python.exe
+rootdir: shaadi-seating/backend
+plugins: anyio-3.7.1, timeout-2.4.0
+collecting ... collected 63 items / 50 deselected / 13 selected
+
+tests/test_try_it.py::test_csv_head_count[test5] PASSED                  [  7%]
+tests/test_try_it.py::test_five_passing_rules_give_a_valid_plan[test5] PASSED [ 15%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test5-fail1] PASSED [ 23%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test5-fail2] PASSED [ 30%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test5-fail3] PASSED [ 38%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test5-fail4] PASSED [ 46%]
+tests/test_try_it.py::test_each_failing_rule_is_refused_alone[test5-fail5] PASSED [ 53%]
+tests/test_try_it.py::test_live_list_and_passing_rules[test5] PASSED     [ 61%]
+tests/test_try_it.py::test_live_failing_rule[test5-fail1] PASSED         [ 69%]
+tests/test_try_it.py::test_live_failing_rule[test5-fail2] PASSED         [ 76%]
+tests/test_try_it.py::test_live_failing_rule[test5-fail3] PASSED         [ 84%]
+tests/test_try_it.py::test_live_failing_rule[test5-fail4] PASSED         [ 92%]
+tests/test_try_it.py::test_live_failing_rule[test5-fail5] PASSED         [100%]
+
+- generated xml file: C:\Users\BIT\AppData\Local\Temp\claude\s\588858494709\scratchpad\j5.xml -
+===================== 13 passed, 50 deselected in 23.51s ======================
