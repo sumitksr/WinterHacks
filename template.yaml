@@ -1,0 +1,64 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Shaadi Seating Solver - API (Lambda + API Gateway) and saved plans (DynamoDB)
+
+Parameters:
+  OpenAIModel:
+    Type: String
+    Default: gpt-4o-mini
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Architectures: [x86_64]
+    # HTTP API waits at most 30 s, so stay under it.
+    Timeout: 29
+    # More memory also means more CPU for the solver.
+    MemorySize: 3008
+
+Resources:
+  PlansTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: id, AttributeType: S }
+      KeySchema:
+        - { AttributeName: id, KeyType: HASH }
+
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: ["*"]
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [Content-Type]
+
+  SeatingFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      # Built by: python backend/build_lambda.py
+      CodeUri: backend/.build
+      Handler: app.handler
+      Environment:
+        Variables:
+          PLANS_TABLE: !Ref PlansTable
+          # SecureString created once with `aws ssm put-parameter`; the key is never in this template.
+          OPENAI_KEY_PARAM: /shaadi-seating/openai-key
+          OPENAI_MODEL: !Ref OpenAIModel
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref PlansTable
+        - SSMParameterReadPolicy:
+            ParameterName: shaadi-seating/openai-key
+      Events:
+        Extract: { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: /extract, Method: POST } }
+        Rules:   { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: /rules, Method: POST } }
+        Solve:   { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: /solve, Method: POST } }
+        Save:    { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: /plans, Method: POST } }
+        Load:    { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: "/plans/{id}", Method: GET } }
+
+Outputs:
+  ApiUrl:
+    Description: Put this in frontend/.env as VITE_API_URL
+    Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com"

@@ -1,0 +1,226 @@
+"""CSV parsing, AI post-processing and rule validation. No real OpenAI calls."""
+
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+import extract  # noqa: E402
+from extract import _expand, _heading_family, _surname, parse_csv  # noqa: E402
+
+
+def E(name, line="", family="", heading="", relation="", age="adult", wheelchair=False):
+    return {"name": name, "family": family, "age_group": age, "wheelchair": wheelchair,
+            "relation": relation, "line": line or name, "heading": heading}
+
+
+# ---------- clean CSV, no AI ----------
+
+def test_csv_basic_columns():
+    g = parse_csv("name,family,age_group,wheelchair\nDadi,Sharma,elder,yes\nRohan,Sharma,adult,no")
+    assert g == [
+        {"id": "g1", "name": "Dadi", "family": "Sharma", "age_group": "elder", "wheelchair": True},
+        {"id": "g2", "name": "Rohan", "family": "Sharma", "age_group": "adult", "wheelchair": False},
+    ]
+
+
+def test_csv_family_defaults_to_surname():
+    assert parse_csv("name\nAmit Gupta")[0]["family"] == "Gupta"
+
+
+def test_csv_headers_are_case_and_space_insensitive():
+    g = parse_csv(" Name , FAMILY \nNeha, Iyer ")
+    assert g[0]["name"] == "Neha" and g[0]["family"] == "Iyer"
+
+
+@pytest.mark.parametrize("word", ["yes", "Y", "true", "1", "wheelchair", "haan"])
+def test_csv_wheelchair_truthy_words(word):
+    assert parse_csv(f"name,wheelchair\nDadi,{word}")[0]["wheelchair"] is True
+
+
+def test_csv_unknown_age_becomes_adult():
+    assert parse_csv("name,age_group\nX Y,teen")[0]["age_group"] == "adult"
+
+
+def test_csv_blank_rows_are_skipped():
+    g = parse_csv("name\nA B\n\n ,\nC D")
+    assert [x["name"] for x in g] == ["A B", "C D"]
+
+
+@pytest.mark.parametrize("text", ["", "just some notes\nDadi, Rohan", "family,age\nSharma,elder"])
+def test_not_a_clean_csv_returns_none(text):
+    assert parse_csv(text) is None
+
+
+def test_clean_csv_never_calls_the_ai(monkeypatch):
+    monkeypatch.setattr(extract, "_call_openai", lambda *a, **k: pytest.fail("AI was called"))
+    res = extract.extract_guests(text="name,family\nA B,B")
+    assert res["used_ai"] is False and len(res["guests"]) == 1
+
+
+# ---------- surname and heading helpers ----------
+
+@pytest.mark.parametrize("name,expected", [
+    ("Verma ji", "Verma"), ("Nana Gupta", "Gupta"), ("Ramesh Mehta", "Mehta"),
+    ("Raj Uncle", ""), ("Ritu aunty", ""), ("Dadi", ""), ("Mr. D'Souza", "D'Souza"), ("Bua ji", ""),
+    ("Mrs Kapoor", "Kapoor"), ("Kapoor ji", "Kapoor"),
+])
+def test_surname(name, expected):
+    assert _surname(name) == expected
+
+
+@pytest.mark.parametrize("heading,expected", [
+    ("Mehta family (ladkewale)", "Mehta"), ("Iyer side", "Iyer"), ("Sharma family:", "Sharma"),
+    ("Gupta", "Gupta"), ("Friends", ""), ("Office", ""), ("", ""),
+])
+def test_heading_family(heading, expected):
+    assert _heading_family(heading) == expected
+
+
+# ---------- head counts ----------
+
+def test_family_of_n_counts_named_people_on_the_line():
+    line = "Kapoor ji - family of 3"
+    g = _expand([E("Kapoor ji", line), E("Mrs Kapoor", line)])
+    assert [x["name"] for x in g] == ["Kapoor ji", "Kapoor guest 1", "Mrs Kapoor"]
+    assert {x["family"] for x in g} == {"Kapoor"}
+
+
+def test_family_of_n_with_everyone_named_adds_nobody():
+    line = "Shah family of 2: Om, Jaya"
+    g = _expand([E("Om", line, "Shah"), E("Jaya", line, "Shah")])
+    assert len(g) == 2
+
+
+def test_plus_two_adds_two_seats_in_same_family():
+    g = _expand([E("Rohan", "Rohan + 2", "Sharma")])
+    assert [x["name"] for x in g] == ["Rohan", "Rohan guest 1", "Rohan guest 2"]
+    assert {x["family"] for x in g} == {"Sharma"}
+
+
+def test_plus_word_is_not_a_count():
+    line = "Anil Mehta + wife Sunita"
+    assert len(_expand([E("Anil Mehta", line), E("Sunita", line, "Mehta")])) == 2
+
+
+def test_huge_count_is_capped():
+    assert len(_expand([E("Bade ji", "Bade ji - family of 500")])) == 21
+
+
+def test_same_line_counted_once_even_with_spacing_differences():
+    g = _expand([E("A", "X  +  1", "F"), E("B", "x + 1", "F")])
+    assert len(g) == 3
+
+
+def test_ids_are_sequential_after_expansion():
+    g = _expand([E("A", "A + 1", "F"), E("B", "B", "F")])
+    assert [x["id"] for x in g] == ["g1", "g2", "g3"]
+
+
+# ---------- families and ages ----------
+
+@pytest.mark.parametrize("bad", ["", "Unknown", "none", "N/A", "other"])
+def test_unknown_family_becomes_own_group(bad):
+    assert _expand([E("Zoya", family=bad)])[0]["family"] == "Zoya (own group)"
+
+
+def test_family_suffix_is_stripped():
+    assert _expand([E("Sunita", family="Sharma family")])[0]["family"] == "Sharma"
+
+
+def test_own_surname_beats_heading_family():
+    assert _expand([E("Kapoor ji", family="Mehta", heading="Mehta family")])[0]["family"] == "Kapoor"
+
+
+def test_heading_used_when_model_gives_no_family():
+    assert _expand([E("Karthik", heading="Iyer side")])[0]["family"] == "Iyer"
+
+
+def test_uncle_is_not_folded_into_heading_family():
+    assert _expand([E("Raj Uncle", family="Sharma", heading="Sharma family")])[0]["family"] == "Raj Uncle (own group)"
+
+
+@pytest.mark.parametrize("name,relation", [("Bua ji", ""), ("Lakshmi Iyer", "Nani"), ("Dadaji", "")])
+def test_relation_words_mean_elder(name, relation):
+    assert _expand([E(name, relation=relation)])[0]["age_group"] == "elder"
+
+
+def test_wheelchair_kept_from_model():
+    assert _expand([E("Ritu aunty", wheelchair=True)])[0]["wheelchair"] is True
+
+
+# ---------- photo extraction with a fake model ----------
+
+def test_photo_extraction_expands_model_output(monkeypatch):
+    fake = {"guests": [E("Verma ji", "Verma ji - family of 4")], "notes": []}
+    monkeypatch.setattr(extract, "_call_openai", lambda *a, **k: fake)
+    res = extract.extract_guests(image_base64="AAAA")
+    assert res["used_ai"] is True and len(res["guests"]) == 4
+
+
+# ---------- rules validation with a fake model ----------
+
+GUESTS = [{"id": "g1", "name": "Anil", "family": "Mehta"},
+          {"id": "g2", "name": "Kapoor ji", "family": "Kapoor"},
+          {"id": "g3", "name": "Lakshmi Iyer", "family": "Iyer", "relation": "Nani"}]
+
+
+def fake_rules(rules, unmatched=()):
+    return lambda *a, **k: {"rules": rules, "unmatched": list(unmatched)}
+
+
+def test_rules_with_valid_ids_are_kept(monkeypatch):
+    monkeypatch.setattr(extract, "_call_openai", fake_rules([{"type": "apart", "guests": ["g1", "g2"], "source": "s"}]))
+    res = extract.parse_rules("Anil and Kapoor apart", GUESTS)
+    assert res["rules"][0]["guests"] == ["g1", "g2"] and res["unmatched"] == []
+
+
+def test_invented_ids_are_dropped(monkeypatch):
+    monkeypatch.setattr(extract, "_call_openai",
+                        fake_rules([{"type": "together", "guests": ["g1", "g99", "g3"], "source": "s"}]))
+    assert extract.parse_rules("x", GUESTS)["rules"][0]["guests"] == ["g1", "g3"]
+
+
+def test_rule_left_with_one_guest_goes_to_unmatched(monkeypatch):
+    monkeypatch.setattr(extract, "_call_openai",
+                        fake_rules([{"type": "apart", "guests": ["g1", "g77"], "source": "Anil vs Bobby"}]))
+    res = extract.parse_rules("x", GUESTS)
+    assert res["rules"] == [] and res["unmatched"] == ["Anil vs Bobby"]
+
+
+def test_roster_sent_to_model_includes_relation_words(monkeypatch):
+    seen = {}
+
+    def capture(messages, *a, **k):
+        seen["text"] = messages[1]["content"]
+        return {"rules": [], "unmatched": []}
+
+    monkeypatch.setattr(extract, "_call_openai", capture)
+    extract.parse_rules("Nani ko garam table", GUESTS)
+    assert "g3: Lakshmi Iyer" in seen["text"] and "called Nani" in seen["text"]
+
+
+def test_missing_openai_key_gives_clear_error(monkeypatch):
+    monkeypatch.setattr(extract, "_cached_key", None)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_KEY_PARAM", raising=False)
+    with pytest.raises(RuntimeError, match="No OpenAI key"):
+        extract._openai_key()
+
+
+GUESTS_WITH_PLUS_ONE = GUESTS + [{"id": "g4", "name": "Anil guest 1", "family": "Mehta"}]
+
+
+def test_unnamed_plus_one_not_used_for_a_stranger(monkeypatch):
+    monkeypatch.setattr(extract, "_call_openai", fake_rules(
+        [{"type": "apart", "guests": ["g4", "g2"], "source": "Keep Bobby away from Kapoor ji"}]))
+    res = extract.parse_rules("x", GUESTS_WITH_PLUS_ONE)
+    assert res["rules"] == [] and res["unmatched"] == ["Keep Bobby away from Kapoor ji"]
+
+
+def test_plus_one_allowed_when_the_wish_mentions_it(monkeypatch):
+    monkeypatch.setattr(extract, "_call_openai", fake_rules(
+        [{"type": "together", "guests": ["g1", "g4"], "source": "Anil sits with his +1"}]))
+    assert extract.parse_rules("x", GUESTS_WITH_PLUS_ONE)["rules"][0]["guests"] == ["g1", "g4"]
