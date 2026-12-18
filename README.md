@@ -85,7 +85,8 @@ Infrastructure is defined in [`template.yaml`](template.yaml) (AWS SAM).
   alone at an empty table), each guest at a draughty table −1 (so spare seats end up by the door).
 - **Speed:** guests are grouped by family (400 people → about 100 units). Guests in an
   "apart" rule with a relative, or a "together" rule with another family, get their own unit,
-  so a rule about two people never drags whole families along.
+  so a rule about two people never drags whole families along. If whole families still cannot fit,
+  it splits as few people off as it can before saying no plan exists.
 - **Two-step solve:** a quick pass optimises warmth, families and rules; a second pass starts
   from that answer and also packs guests onto fewer, fuller tables. 400 guests take about
   8.5 s on Lambda (33 of 49 elders at warm tables); small weddings take under a second.
@@ -101,10 +102,10 @@ Each comes with the table numbers to type, 5 rules that work and 5 impossible ru
 
 ## Tests
 
-**228 tests, all passing**, including 47 that run real photos, CSVs and rules through the live API and
+**244 tests, all passing**, including 47 that run real photos, CSVs and rules through the live API and
 real AI, and 18 for the guest finder and its privacy rules. The offline tests run on every push
 with GitHub Actions. See [`backend/test-results/`](backend/test-results/README.md) for the full results
-and the 7 bugs the tests caught.
+and the 9 bugs the tests caught.
 
 ```bash
 cd backend

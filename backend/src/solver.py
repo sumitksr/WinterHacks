@@ -23,6 +23,7 @@ or
 
 from __future__ import annotations
 
+import time
 from collections import defaultdict
 from dataclasses import dataclass, field
 
@@ -33,10 +34,16 @@ WARM_ELDER = 10
 DRAUGHTY_ELDER = -15
 FAMILY_SPLIT = -20
 MOVED_GUEST = -8
+LEFT_ALONE = -5
 # Each table in use costs a little, so guests fill tables instead of sitting alone.
 TABLE_USED = -6
 # Anyone at a draughty table costs a little, so empty seats end up by the door.
 DRAUGHTY_GUEST = -1
+
+# Seat people one by one only when guests x tables is small enough to stay fast.
+MAX_SPLIT_SIZE = 3000
+# Lambda stops at 29 s, so stop looking for the guilty rule well before that.
+DIAGNOSE_LIMIT_S = 9.0
 
 WARMTH_SCORE = {"warm": WARM_ELDER, "normal": 0, "draughty": DRAUGHTY_ELDER}
 
@@ -62,11 +69,15 @@ class Unit:
         return sum(1 for g in self.guests if g.get("age_group") == "elder")
 
 
-def _build_units(guests: list[dict], rules: list[dict], max_capacity: int) -> list[Unit]:
+def _build_units(guests: list[dict], rules: list[dict], max_capacity: int, split: str = "") -> list[Unit]:
     """Group guests by family so the solver works with ~100 units, not 400 people.
 
     A guest who must sit apart from someone in their own family becomes a unit
     of their own. Families larger than the biggest table are split into chunks.
+
+    `split` loosens families when whole ones do not fit: "named" frees guests in
+    'apart' rules and wheelchair users, "all" frees everyone. Freed guests keep
+    their family label, so the family-split penalty still pulls relatives together.
     """
     family_of = {g["id"]: g.get("family") or g["id"] for g in guests}
     loners: set[str] = set()
@@ -87,12 +98,19 @@ def _build_units(guests: list[dict], rules: list[dict], max_capacity: int) -> li
         if rule.get("type") == "together" and len({family_of.get(g) for g in ids}) > 1:
             linked.update(g for g in ids if g not in loners)
 
+    freed: set[str] = set()
+    if split == "all":
+        freed = set(family_of)
+    elif split == "named":
+        freed = {g["id"] for g in guests if g.get("wheelchair")}
+        freed.update(g for r in rules if r.get("type") == "apart" for g in r.get("guests", []))
+
     groups: dict[str, tuple[str, list[dict]]] = {}
     for g in guests:
         gid, fam = g["id"], family_of[g["id"]]
         if gid in loners:
             key, label = f"__solo__{gid}", f"__solo__{gid}"
-        elif gid in linked:
+        elif gid in linked or gid in freed:
             key, label = f"__tie__{gid}", fam
         else:
             key, label = fam, fam
@@ -174,9 +192,18 @@ def _rule_conflicts(guests, tables, rules) -> list[str]:
         elif set(members) & wheel and access and len(members) > max(access):
             problems.append(f"Your 'together' wishes link {len(members)} people ({people(members)}) to a "
                             f"wheelchair user, but accessible tables have only {max(access)} seats.")
-    for r in rules:  # apart wishes for people that 'together' wishes join
+    access_tables = len(access)
+    for r in rules:  # apart wishes that need more tables than exist, or contradict 'together' wishes
         if r.get("type") != "apart":
             continue
+        apart = set(r["guests"])
+        if len(apart) > len(tables):
+            problems.append(f"The rule {label(r)} needs {len(apart)} different tables, but there are only {len(tables)}.")
+        elif access_tables and len(apart & wheel) > access_tables:
+            who = people([g for g in dict.fromkeys(r["guests"]) if g in wheel])
+            problems.append(f"The rule {label(r)} cannot be met: {who} use wheelchairs, but there "
+                            f"{'is' if access_tables == 1 else 'are'} only {access_tables} accessible "
+                            f"table{'' if access_tables == 1 else 's'}.")
         ids = [g for g in r["guests"] if g in parent]
         for i, a in enumerate(ids):
             for b in ids[i + 1:]:
@@ -203,14 +230,20 @@ def solve(guests: list[dict], tables: list[dict], rules: list[dict] | None = Non
         return {"status": "infeasible", "problems": problems}
 
     max_cap = max(t["capacity"] for t in tables)
-    units = _build_units(guests, rules, max_cap)
-    unit_of = {g["id"]: u.id for u in units for g in u.guests}
 
     # Two steps: a quick solve for warmth, families and rules, then an improvement
     # pass that also prefers fuller tables, starting from the quick answer.
     quick_limit = min(3.0, time_limit_s / 3)
-    status, placed, score = _solve_model(units, tables, rules, unit_of, previous, table_ids,
-                                         packing=False, time_limit_s=quick_limit)
+    # Families start whole. If that cannot work, let a few people sit away from their
+    # family, and for small weddings anyone, before saying that no plan exists.
+    levels = ["", "named"] + (["all"] if len(guests) * len(tables) <= MAX_SPLIT_SIZE else [])
+    for split in levels:
+        units = _build_units(guests, rules, max_cap, split)
+        unit_of = {g["id"]: u.id for u in units for g in u.guests}
+        status, placed, score = _solve_model(units, tables, rules, unit_of, previous, table_ids,
+                                             packing=False, time_limit_s=quick_limit)
+        if placed is not None:
+            break
     if placed is not None:
         status2, placed2, score2 = _solve_model(units, tables, rules, unit_of, previous, table_ids,
                                                 packing=True, time_limit_s=time_limit_s - quick_limit,
@@ -308,18 +341,23 @@ def _solve_model(units, tables, rules, unit_of, previous, table_ids, packing, ti
         if t.get("warmth") == "draughty":
             objective.append(DRAUGHTY_GUEST * sum(u.size * x[u.id, t["id"]] for u in units))
 
-    # Soft rule: chunks of a split family sit at the same table when they can.
+    # Soft rule: parts of a split family sit with its biggest part when they can.
+    # Leaving an elder or a wheelchair user away from the family costs more.
     chunks: dict[str, list[Unit]] = defaultdict(list)
     for u in units:
         if not u.family.startswith("__solo__"):
             chunks[u.family].append(u)
     for fam_units in chunks.values():
-        for a, b in zip(fam_units, fam_units[1:]):
+        a = max(fam_units, key=lambda u: u.size)
+        for b in fam_units:
+            if b is a:
+                continue
+            cost = FAMILY_SPLIT // 2 + (LEFT_ALONE if b.needs_access or b.elders else 0)
             for t in tables:
                 differ = model.NewBoolVar("")
                 model.Add(x[a.id, t["id"]] != x[b.id, t["id"]]).OnlyEnforceIf(differ)
                 model.Add(x[a.id, t["id"]] == x[b.id, t["id"]]).OnlyEnforceIf(differ.Not())
-                objective.append(FAMILY_SPLIT // 2 * differ)
+                objective.append(cost * differ)
 
     # Soft rule: keep people where the last plan put them (late RSVPs).
     for u in units:
@@ -348,7 +386,10 @@ def _solve_model(units, tables, rules, unit_of, previous, table_ids, packing, ti
 def _diagnose(guests, tables, rules) -> list[str]:
     """Find which user rules make the plan impossible by dropping them one at a time."""
     culprits = []
+    start = time.monotonic()
     for i, rule in enumerate(rules):
+        if time.monotonic() - start > DIAGNOSE_LIMIT_S:
+            break
         rest = rules[:i] + rules[i + 1:]
         if solve(guests, tables, rest, time_limit_s=2.0, diagnose=False)["status"] == "ok":
             names = {g["id"]: g["name"] for g in guests}

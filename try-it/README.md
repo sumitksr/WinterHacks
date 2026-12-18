@@ -76,7 +76,7 @@ Dadi, Vikram, Pooja, Kunal, Nanaji, Suresh, Amit, Mitali aur Tanya sab ek hi tab
 Sameer, Tanya, Ishaan, Farah and Gopal Uncle must all be at different tables
 ```
 
-> The rule 'apart: Sameer, Tanya, Ishaan, Farah, Gopal Uncle' cannot be met with these tables.
+> The rule 'apart: Sameer, Tanya, Ishaan, Farah, Gopal Uncle' needs 5 different tables, but there are only 4.
 
 **Fail 3:** Mitali is in both groups, so all 9 people need one table of 8.
 
@@ -100,7 +100,7 @@ Sameer sits with Ishaan. Ishaan sits with Farah. Keep Sameer away from Farah
 Dadi aur Dadu ko alag table pe bithana
 ```
 
-> The rule 'apart: Dadi, Dadu Bose' cannot be met with these tables.
+> The rule 'apart: Dadi, Dadu Bose' cannot be met: Dadi, Dadu Bose use wheelchairs, but there is only 1 accessible table.
 
 ---
 
@@ -151,7 +151,7 @@ Dadaji Gill, Balwinder, Manjeet, Jasleen, Naniji Sandhu, Gurpreet, Rajan, Neelam
 Aman, Nikita, Rohan and Tara must all be at different tables
 ```
 
-> The rule 'apart: Aman, Nikita, Rohan, Tara' cannot be met with these tables.
+> The rule 'apart: Aman, Nikita, Rohan, Tara' needs 4 different tables, but there are only 3.
 
 **Fail 3:** Neelam is in both groups, so all 11 people need one table of 10.
 
@@ -175,7 +175,7 @@ Aman sits with Nikita. Nikita sits with Vicky Uncle. Keep Aman away from Vicky U
 Dadaji Gill aur Naniji Sandhu ko alag table pe bithana
 ```
 
-> The rule 'apart: Dadaji Gill, Naniji Sandhu' cannot be met with these tables.
+> The rule 'apart: Dadaji Gill, Naniji Sandhu' cannot be met: Dadaji Gill, Naniji Sandhu use wheelchairs, but there is only 1 accessible table.
 
 ---
 
@@ -226,7 +226,7 @@ Paati, Raghavan, Vasudha, Divya, Thatha, Suresh, Latha, Kiran aur Deepak sab ek 
 Deepak, Priyanka, Joseph, Salma, Murthy Uncle and Shanti aunty must all be at different tables
 ```
 
-> The rule 'apart: Deepak, Priyanka, Joseph, Salma, Murthy Uncle, Shanti aunty' cannot be met with these tables.
+> The rule 'apart: Deepak, Priyanka, Joseph, Salma and 2 more' needs 6 different tables, but there are only 5.
 
 **Fail 3:** Latha is in both groups, so all 9 people need one table of 8.
 
@@ -250,7 +250,7 @@ Deepak sits with Joseph. Joseph sits with Murthy Uncle. Keep Deepak away from Mu
 Paati aur Thatha ko alag table pe bithana
 ```
 
-> The rule 'apart: Paati, Thatha Nair' cannot be met with these tables.
+> The rule 'apart: Paati, Thatha Nair' cannot be met: Paati, Thatha Nair use wheelchairs, but there is only 1 accessible table.
 
 ---
 
@@ -299,7 +299,7 @@ Rahul Verma, Sneha Pillai, David Thomas, Ayesha Noor, Kavya Rao, Nadeem Akhtar, 
 Rahul Verma, Sneha Pillai, David Thomas, Ayesha Noor, Kavya Rao and Nadeem Akhtar must all be at different tables
 ```
 
-> The rule 'apart: Rahul Verma, Sneha Pillai, David Thomas, Ayesha Noor, Kavya Rao, Nadeem Akhtar' cannot be met with these tables.
+> The rule 'apart: Rahul Verma, Sneha Pillai, David Thomas, Ayesha Noor and 2 more' needs 6 different tables, but there are only 5.
 
 **Fail 3:** Kavya Rao is in both groups, so all 9 people need one table of 8.
 
@@ -323,7 +323,7 @@ Rahul Verma sits with David Thomas. David Thomas sits with Yusuf Baig. Keep Rahu
 Nani Siddiqui aur Dada Qureshi ko alag table pe bithana
 ```
 
-> The rule 'apart: Nani Siddiqui, Dada Qureshi' cannot be met with these tables.
+> The rule 'apart: Nani Siddiqui, Dada Qureshi' cannot be met: Nani Siddiqui, Dada Qureshi use wheelchairs, but there is only 1 accessible table.
 
 ---
 
@@ -372,7 +372,7 @@ Aarti Singh, Manav Kapoor, Leena George, Farhan Ali, Nisha Iyer, Varun Sethi, Ti
 Aarti Singh, Manav Kapoor, Leena George, Farhan Ali, Nisha Iyer, Varun Sethi, Tina Dsouza, Gaurav Bansal, Mitesh Solanki, Shreya Ghosh and Karan Malhotra must all be at different tables
 ```
 
-> The rule 'apart: Aarti Singh, Manav Kapoor, Leena George, Farhan Ali, Nisha Iyer, Varun Sethi, Tina Dsouza, Gaurav Bansal, Mitesh Solanki, Shreya Ghosh, Karan Malhotra' cannot be met with these tables.
+> The rule 'apart: Aarti Singh, Manav Kapoor, Leena George, Farhan Ali and 7 more' needs 11 different tables, but there are only 10.
 
 **Fail 3:** Nisha Iyer is in both groups, so all 9 people need one table of 8.
 
@@ -396,7 +396,7 @@ Farhan Ali sits with Manav Kapoor. Manav Kapoor sits with Shreya Ghosh. Keep Far
 Aai Patil aur Ba Desai ko alag table pe bithana
 ```
 
-> The rule 'apart: Aai Patil, Ba Desai' cannot be met with these tables.
+> The rule 'apart: Aai Patil, Ba Desai' cannot be met: Aai Patil, Ba Desai use wheelchairs, but there is only 1 accessible table.
 
 ---
 

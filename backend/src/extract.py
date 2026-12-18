@@ -11,6 +11,7 @@ server (Lambda). It must never be sent to or stored in the frontend.
 from __future__ import annotations
 
 import csv
+import difflib
 import io
 import json
 import os
@@ -273,19 +274,51 @@ PLACEHOLDER = re.compile(r"\bguest \d+$", re.I)
 COMPANION_WORDS = re.compile(r"guest|\+\s*1|plus[- ]?one|saathi|companion|partner|date", re.I)
 
 
-def _mentioned(guest: dict, text: str) -> bool:
+# Words that go with many names, so on their own they name nobody. Relation words
+# such as Dadi or Chacha are not here: 'Dadaji' does name 'Dadaji Gill'.
+HONORIFICS = {"ji", "uncle", "aunty", "auntie", "bhai", "didi", "bhabhi", "sir", "madam", "guest",
+              "mr", "mrs", "ms", "dr", "baby", "beta"}
+
+
+def _words(text: str) -> list[str]:
+    """Lower-case words, with "Rohan's" -> "rohan" and "Dadaji" -> "dada"."""
+    out = []
+    for w in re.findall(r"[a-z0-9']+", text.lower()):
+        w = w[:-2] if w.endswith("'s") else w
+        out.append(w[:-2] if w.endswith("ji") and len(w) > 4 else w)
+    return out
+
+
+def _mentioned(guest: dict, text: str, roster: list[dict] | None = None) -> bool:
     """Is this guest named in the text, by a name word or their relation word?"""
     if any(ord(c) > 127 and c.isalpha() for c in text):
         return True  # Devanagari and other scripts: can't compare spellings, trust the model
-    words = set(re.findall(r"[a-z0-9']+", text.lower()))
-    words |= {w[:-2] for w in words if w.endswith("'s")}  # "Rohan's +1"
-    keys = {w for w in re.findall(r"[a-z0-9']+", guest["name"].lower())
-            if w not in TITLES and not w.isdigit() and w != "guest" and len(w) >= 2}
-    if guest.get("relation"):
-        keys |= set(re.findall(r"[a-z']+", guest["relation"].lower()))
-    if not keys:  # name is only a title, e.g. 'Dadi'
-        keys = set(re.findall(r"[a-z']+", guest["name"].lower()))
-    return bool(keys & words)
+    roster = roster or []
+    words = _words(text)
+    names = [w for w in _words(guest["name"]) if w not in HONORIFICS and not w.isdigit() and len(w) >= 2]
+    relation = {w for w in _words(guest.get("relation") or "") if w not in HONORIFICS}
+    titles = {w for w in _words(" ".join(TITLES | ELDERS)) if w not in HONORIFICS}
+    if not names and not relation:
+        return bool(set(_words(guest["name"])) & set(words))
+
+    for i, w in enumerate(words):
+        if w not in names and w not in relation:
+            continue
+        follow = next((x for x in words[i + 1:] if x != "ji"), "")
+        if (w in titles or w in relation) and follow not in names:
+            # 'Dadi Joshi' is not 'Dadi Kapoor' when both are on the list.
+            if any(o is not guest and follow in _words(o["name"])
+                   and w in _words(f"{o['name']} {o.get('relation') or ''}") for o in roster):
+                continue
+        return True
+
+    # Handwriting is sometimes read one letter off (Bittu -> Bithu). Accept a close spelling
+    # of the first name, unless the word is the real name of someone else on the list.
+    known = {w for o in roster for w in _words(o["name"])}
+    first = next((n for n in names if n not in titles), "")
+    return len(first) >= 4 and any(
+        w not in known and w[0] == first[0] and difflib.SequenceMatcher(None, w, first).ratio() >= 0.8
+        for w in words)
 
 
 def parse_rules(rules_text: str, guests: list[dict]) -> dict:
@@ -323,7 +356,7 @@ def parse_rules(rules_text: str, guests: list[dict]) -> dict:
         ids = [gid for gid in rule["guests"] if gid in valid]
         # The AI sometimes swaps similar names (Karthik -> Kabir). Every person in a rule
         # must be named, or called by their relation word, in the sentence it came from.
-        strangers = [by_id[gid]["name"] for gid in ids if not _mentioned(by_id[gid], rule.get("source", ""))]
+        strangers = [by_id[gid]["name"] for gid in ids if not _mentioned(by_id[gid], rule.get("source", ""), guests)]
         if strangers:
             result["unmatched"].append(f"{rule['source']} (the AI picked {', '.join(strangers)}, "
                                        "who isn't in this sentence; please check the names)")

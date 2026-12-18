@@ -250,3 +250,28 @@ def test_names_and_relation_words_count_as_mentioned(guest, text):
 
 def test_other_name_is_not_mentioned():
     assert not extract._mentioned({"name": "Kabir"}, "Karthik should sit with Arjun")
+
+
+ROSTER = [{"id": "1", "name": "Dadaji Gill"}, {"id": "2", "name": "Bithu Uncle"}, {"id": "3", "name": "Dadi Joshi"},
+          {"id": "4", "name": "Dadi Kapoor"}, {"id": "5", "name": "Karthik"}, {"id": "6", "name": "Kabir"},
+          {"id": "7", "name": "Chacha Verma"}, {"id": "8", "name": "Raj Uncle"}, {"id": "9", "name": "Suresh Uncle"},
+          {"id": "10", "name": "Anita"}, {"id": "11", "name": "Amita"}, {"id": "12", "name": "Rohan"}]
+
+
+@pytest.mark.parametrize("picked,text,kept", [
+    ("1", "Dadaji aur Rohan saath baithenge", True),       # relation word is part of the name
+    ("1", "Dada ji sits with Rohan", True),
+    ("7", "Chacha ko Rohan se door rakhna", True),
+    ("2", "Bittu Uncle sits with Rohan", True),            # one letter misread from handwriting
+    ("3", "Dadi Joshi sits with Rohan", True),
+    ("4", "Dadi Joshi sits with Rohan", False),            # a different Dadi
+    ("4", "Dadi Rohan ke saath", True),
+    ("6", "Karthik sits with Rohan", False),
+    ("8", "Suresh Uncle sits with Rohan", False),          # 'Uncle' alone names nobody
+    ("11", "Anita sits with Rohan", False),                # close spelling, but Anita is a real guest
+])
+def test_name_check(monkeypatch, picked, text, kept):
+    monkeypatch.setattr(extract, "_call_openai",
+                        fake_rules([{"type": "together", "guests": [picked, "12"], "source": text}]))
+    res = extract.parse_rules(text, ROSTER)
+    assert bool(res["rules"]) is kept and bool(res["unmatched"]) is not kept

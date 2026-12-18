@@ -341,3 +341,52 @@ def test_two_separate_problems_are_both_reported():
              {"type": "apart", "guests": ["g0", "g1"]}]
     res = solve(guests, [T(f"t{i}", cap=10) for i in range(3)], rules, time_limit_s=FAST)
     assert len(res["problems"]) == 2
+
+
+# ---------- families split only when that is the only way ----------
+
+def wheelchair_families():
+    """Two families of 4, each with a wheelchair user, and one accessible table of 8."""
+    guests = [G(f"a{i}", "A", wheelchair=i == 0) for i in range(4)] + \
+             [G(f"b{i}", "B", wheelchair=i == 0) for i in range(4)]
+    return guests, [T("acc", cap=8, accessible=True), T("t2", cap=8)]
+
+
+def test_relatives_of_two_wheelchair_users_can_be_kept_apart():
+    guests, tables = wheelchair_families()
+    res = solve(guests, tables, [{"type": "apart", "guests": ["a1", "b1"]}], time_limit_s=FAST)
+    check_valid(res, guests, tables)
+    seat = res["assignment"]
+    assert seat["a1"] != seat["b1"]
+    assert sum(t != "acc" for t in seat.values()) == 1  # only one relative moves, not a family
+
+
+def test_family_stays_whole_when_nothing_forces_a_split():
+    guests, tables = wheelchair_families()
+    res = solve(guests, tables, [], time_limit_s=FAST)
+    assert set(res["assignment"].values()) == {"acc"}
+
+
+def test_wheelchair_families_too_big_for_the_accessible_table():
+    guests = [G(f"a{i}", "A", wheelchair=i == 0) for i in range(5)] + \
+             [G(f"b{i}", "B", wheelchair=i == 0) for i in range(5)]
+    tables = [T("acc", cap=6, accessible=True), T("t2", cap=6)]
+    check_valid(solve(guests, tables, time_limit_s=FAST), guests, tables)
+
+
+def test_exact_seats_split_a_family_if_needed():
+    guests = [G(f"a{i}", "A") for i in range(5)] + [G(f"b{i}", "B") for i in range(5)]
+    tables = [T("t1", cap=6), T("t2", cap=4)]
+    check_valid(solve(guests, tables, time_limit_s=FAST), guests, tables)
+
+
+def test_more_people_apart_than_tables_says_so():
+    guests = [G(x, x) for x in "abc"]
+    res = solve(guests, [T("t1"), T("t2")], [{"type": "apart", "guests": ["a", "b", "c"]}], time_limit_s=FAST)
+    assert res["problems"] == ["The rule 'apart: a, b, c' needs 3 different tables, but there are only 2."]
+
+
+def test_wheelchair_users_apart_with_one_accessible_table_says_so():
+    guests, tables = wheelchair_families()
+    res = solve(guests, tables, [{"type": "apart", "guests": ["a0", "b0"]}], time_limit_s=FAST)
+    assert "wheelchair" in res["problems"][0] and "only 1 accessible" in res["problems"][0]
