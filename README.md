@@ -99,7 +99,7 @@ Infrastructure is defined in [`template.yaml`](template.yaml) (AWS SAM).
 **165 tests, all passing**, including 17 that run both sample photos through the live API and
 real AI, and 18 for the guest finder and its privacy rules. The offline tests run on every push
 with GitHub Actions. See [`backend/test-results/`](backend/test-results/README.md) for the full results
-and the 5 bugs the tests caught.
+and the 7 bugs the tests caught.
 
 ```bash
 cd backend
