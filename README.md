@@ -38,11 +38,12 @@ the morning of the wedding. Getting it wrong is noticed by everyone.
    for Lakshmi Iyer and Kamla Mehta (relation words are kept next to real names). Names the AI
    cannot match safely are shown as "could not match", never guessed.
 4. **Generate the plan.** The solver seats everyone. Click any guest to see why they're
-   there. Add late RSVPs and re-plan: people already seated stay put.
+   there. Add late RSVPs and re-plan: people already seated stay put. Every plan is kept as a
+   draft, and you choose which one is final.
 5. **Share with guests.** One click makes a QR code and a printable poster for the venue gate.
    A guest scans it, types their name and sees their table and who they're sitting with, on
-   their own phone, with no app or login. After a late RSVP, "Update guest finder" refreshes
-   it, and the poster that is already printed keeps working.
+   their own phone, with no app or login. Pick another
+   draft later, and the same QR code shows the new tables.
 
 | Guest list | Share with guests | What a guest sees |
 |---|---|---|

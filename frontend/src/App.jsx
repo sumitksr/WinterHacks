@@ -3,6 +3,7 @@ import QRCode from "qrcode";
 import { extractGuests, fileToBase64, parseRules, savePlan, solvePlan } from "./api";
 import "./App.css";
 
+const SAMPLE_WISH = "Keep Raj Uncle and Suresh Uncle at separate tables.";
 const STEPS = ["Guests", "Tables", "Rules", "Seating plan"];
 
 function makeTables({ count, capacity, warm, draughty, accessibleEvery }) {
@@ -23,18 +24,27 @@ export default function App() {
   const [guests, setGuests] = useState([]);
   const [notes, setNotes] = useState([]);
   const [tableCfg, setTableCfg] = useState({ count: 42, capacity: 10, warm: 12, draughty: 8, accessibleEvery: 4 });
-  const [rulesText, setRulesText] = useState("Keep Raj Uncle and Suresh Uncle at separate tables.");
+  const [rulesText, setRulesText] = useState("");
+  const [understood, setUnderstood] = useState("");   // the wishes text that `rules` came from
   const [rules, setRules] = useState([]);
   const [unmatched, setUnmatched] = useState([]);
-  const [plan, setPlan] = useState(null);
+  // Every plan is kept as a draft with the guests, tables and rules it was made from.
+  const [drafts, setDrafts] = useState([]);
+  const [draftId, setDraftId] = useState(null);     // the draft on screen, and the choice for the QR
+  const [problems, setProblems] = useState(null);   // why the last attempt gave no plan
   const [share, setShare] = useState(null);         // { id, finder_id } once shared
-  const [sharedPlan, setSharedPlan] = useState(null); // the plan the guest finder shows
+  const [sharedId, setSharedId] = useState(null);   // the draft the guest finder shows
   const [shareTitle, setShareTitle] = useState("");
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
 
   const tables = useMemo(() => makeTables(tableCfg), [tableCfg]);
   const byId = useMemo(() => Object.fromEntries(guests.map((g) => [g.id, g])), [guests]);
+  const wishesChanged = rulesText.trim() !== understood;
+  const draft = drafts.find((d) => d.id === draftId);
+  const latest = drafts[drafts.length - 1];
+  const inputsChanged = !!latest && (latest.guests !== guests || latest.tables !== tables
+    || latest.rules !== rules || wishesChanged);
 
   async function run(label, fn) {
     setBusy(label);
@@ -48,59 +58,95 @@ export default function App() {
     }
   }
 
+  // A new list is a new wedding: ids start again, so old rules and drafts no longer apply.
+  const startList = (res) => {
+    setGuests(res.guests);
+    setNotes(res.notes || []);
+    setRules([]);
+    setUnmatched([]);
+    setUnderstood("");
+    setDrafts([]);
+    setDraftId(null);
+    setProblems(null);
+    setShare(null);
+    setSharedId(null);
+  };
+
   const loadFile = (file) =>
     run(file.type.startsWith("image/") ? "Reading the photo with AI…" : "Reading the list…", async () => {
       const payload = file.type.startsWith("image/")
         ? { image_base64: await fileToBase64(file), image_type: file.type }
         : { text: await file.text() };
-      const res = await extractGuests(payload);
-      setGuests(res.guests);
-      setNotes(res.notes || []);
-      setPlan(null);
-      setShare(null);
+      startList(await extractGuests(payload));
     });
 
   const loadSample = () =>
     run("Loading sample wedding…", async () => {
       const text = await (await fetch("/guests.csv")).text();
-      const res = await extractGuests({ text });
-      setGuests(res.guests);
-      setNotes([]);
-      setPlan(null);
-      setShare(null);
+      startList({ ...(await extractGuests({ text })), notes: [] });
+      setRulesText((t) => t.trim() ? t : SAMPLE_WISH);
     });
+
+  const editWishes = (text) => {
+    setRulesText(text);
+    if (!text.trim()) {   // no wishes means no rules, nothing to ask the AI
+      setRules([]);
+      setUnmatched([]);
+      setUnderstood("");
+    }
+  };
 
   const understandRules = () =>
     run("Understanding your rules…", async () => {
-      const res = await parseRules(rulesText, guests);
+      const text = rulesText.trim();
+      const res = await parseRules(text, guests);
       setRules(res.rules);
       setUnmatched(res.unmatched);
+      setUnderstood(text);
     });
 
-  const generate = (allGuests = guests, previous = undefined) =>
+  const generate = (input, note, previous) =>
     run(previous ? "Re-planning with as few moves as possible…" : "Finding the best seating…", async () => {
-      const res = await solvePlan(allGuests, tables, rules, previous);
-      setPlan(res);
+      const plan = await solvePlan(input.guests, input.tables, input.rules, previous);
       setStep(3);
+      if (plan.status !== "ok") {
+        setProblems(plan.problems);
+        return;
+      }
+      const id = (latest?.id || 0) + 1;
+      setDrafts([...drafts, { ...input, id, plan, note }]);
+      setDraftId(id);
+      setProblems(null);
     });
 
+  const createPlan = () =>
+    generate({ guests, tables, rules }, rules.length === 1 ? "1 rule" : `${rules.length} rules`);
+
+  // A late family joins the draft on screen, so its seats are the ones that stay put.
   const addLateFamily = (family, names) => {
-    const start = guests.length + 1;
-    const late = names.map((name, i) => ({
-      id: `late${start + i}`, name, family, wheelchair: false,
-      age_group: /^(dadi|dada|nani|nana|bua|tauji|taiji|mausi)\b/i.test(name) ? "elder" : "adult",
-    }));
-    const all = [...guests, ...late];
-    setGuests(all);
-    generate(all, plan?.assignment);
+    const seated = new Set(draft.guests.map((g) => g.id));
+    const stamp = Date.now();
+    const late = [...new Set(names)].map((name, i) =>
+      [...draft.guests, ...guests].find((g) => g.name === name && g.family === family) || {
+        id: `late${stamp}_${i}`, name, family, wheelchair: false,
+        age_group: /^(dadi|dada|nani|nana|bua|tauji|taiji|mausi)\b/i.test(name) ? "elder" : "adult",
+      }).filter((g) => !seated.has(g.id));
+    if (!late.length) {
+      setError("Those guests are already in this draft.");
+      return;
+    }
+    const all = [...draft.guests, ...late];
+    const known = new Set(guests.map((g) => g.id));
+    setGuests(draft.guests === guests ? all : [...guests, ...late.filter((g) => !known.has(g.id))]);
+    generate({ guests: all, tables: draft.tables, rules: draft.rules }, `Late RSVP: ${family}`, draft.plan.assignment);
   };
 
   const publish = () =>
     run(share ? "Updating the guest finder…" : "Creating the guest finder…", async () => {
-      const ids = await savePlan({ guests, tables, rules, plan }, shareTitle,
-                                 share ? { id: share.id, finder_id: share.finder_id } : {});
+      const ids = await savePlan({ guests: draft.guests, tables: draft.tables, rules: draft.rules, plan: draft.plan },
+                                 shareTitle, share ? { id: share.id, finder_id: share.finder_id } : {});
       setShare(ids);
-      setSharedPlan(plan);
+      setSharedId(draft.id);
     });
 
   const elders = guests.filter((g) => g.age_group === "elder").length;
@@ -118,7 +164,7 @@ export default function App() {
       <nav className="steps">
         {STEPS.map((s, i) => (
           <button key={s} className={i === step ? "active" : ""} onClick={() => setStep(i)}
-                  disabled={(i > 0 && !guests.length) || (i === 3 && !plan)}>
+                  disabled={(i > 0 && !guests.length) || (i === 3 && !draft && !problems)}>
             <span>0{i + 1}</span>{s}
           </button>
         ))}
@@ -133,7 +179,7 @@ export default function App() {
           <p className="hint">Upload a CSV, or a photo of a handwritten list in Hindi, Hinglish or English.</p>
           <label className={`drop ${guests.length ? "compact" : ""}`}>
             <strong>{guests.length ? "Upload a different list" : "Choose a CSV or photo"}</strong>
-            <small>JPG, PNG or CSV</small>
+            <small>{drafts.length ? "JPG, PNG or CSV. A different list clears your drafts." : "JPG, PNG or CSV"}</small>
             <input type="file" accept=".csv,text/csv,image/*" hidden
                    onChange={(e) => e.target.files[0] && loadFile(e.target.files[0])} />
           </label>
@@ -201,13 +247,21 @@ export default function App() {
           <h2>Any special wishes?</h2>
           <p className="hint">Write them the way you'd say them. Warmth for elders and wheelchair access are
             handled for you.</p>
-          <textarea rows={3} value={rulesText} onChange={(e) => setRulesText(e.target.value)} />
+          <textarea rows={3} value={rulesText} onChange={(e) => editWishes(e.target.value)}
+                    aria-label="Your wishes" placeholder={`For example: ${SAMPLE_WISH}`} />
           <div className="row">
-            <button onClick={understandRules} disabled={!rulesText.trim()}>Understand my wishes</button>
+            <button className={wishesChanged ? "primary" : ""} onClick={understandRules}
+                    disabled={!!busy || !rulesText.trim()}>Understand my wishes</button>
             <span className="spacer" />
-            <button className="primary" onClick={() => generate()}>Create seating plan</button>
+            <button className={wishesChanged ? "" : "primary"} onClick={createPlan}
+                    disabled={!!busy || wishesChanged} aria-describedby="wishes-note">Create seating plan</button>
           </div>
-          {rules.length > 0 && (
+          {wishesChanged && (
+            <div className="notice warn" id="wishes-note">
+              Your wishes have changed. Click “Understand my wishes” first, then you can create the plan.
+            </div>
+          )}
+          {!wishesChanged && rules.length > 0 && (
             <>
               <h3>Check these rules</h3>
               <ul className="rules">
@@ -223,15 +277,37 @@ export default function App() {
               </ul>
             </>
           )}
-          {unmatched.length > 0 && (
+          {!wishesChanged && unmatched.length > 0 && (
             <div className="notice warn">Couldn't match: {unmatched.join("; ")}</div>
           )}
         </section>
       )}
 
-      {step === 3 && plan && (
-        <PlanView plan={plan} tables={tables} byId={byId} onLate={addLateFamily}
-                  share={<ShareCard share={share} stale={!!share && sharedPlan !== plan} busy={!!busy}
+      {step === 3 && problems && (
+        <section>
+          <h2>No plan fits these rules</h2>
+          <div className="notice error"><ul>{problems.map((p) => <li key={p}>{p}</li>)}</ul></div>
+          <div className="row">
+            <button className="primary" onClick={() => setStep(2)}>Change the rules</button>
+            <button onClick={() => setStep(1)}>Change the tables</button>
+            {draft && <button onClick={() => setProblems(null)}>Back to Draft {draft.id}</button>}
+          </div>
+        </section>
+      )}
+
+      {step === 3 && !problems && draft && (
+        <PlanView key={draft.id} draft={draft} onLate={addLateFamily} busy={!!busy}
+                  drafts={<>
+                    <DraftPicker drafts={drafts} draftId={draftId} sharedId={sharedId} onPick={setDraftId} />
+                    {inputsChanged && (
+                      <div className="notice warn">
+                        You changed the guests, tables or wishes after Draft {latest.id}. Create a new plan to use the changes.
+                        <div className="row"><button onClick={() => setStep(2)}>Go to rules</button></div>
+                      </div>
+                    )}
+                  </>}
+                  share={<ShareCard share={share} drafts={drafts} draftId={draftId} sharedId={sharedId}
+                                    onPick={setDraftId} busy={!!busy}
                                     title={shareTitle} setTitle={setShareTitle} onPublish={publish} />} />
       )}
 
@@ -267,19 +343,31 @@ function GuestTable({ guests, setGuests }) {
   );
 }
 
-function PlanView({ plan, tables, byId, onLate, share }) {
+// All plans made so far. The one picked here is shown below and is the one the QR code will use.
+function DraftPicker({ drafts, draftId, sharedId, onPick }) {
+  return (
+    <div className="drafts" role="group" aria-label="Drafts">
+      {drafts.map((d, i) => (
+        <button key={d.id} className={`draft ${d.id === draftId ? "on" : ""}`} aria-pressed={d.id === draftId}
+                onClick={() => onPick(d.id)}>
+          <b>Draft {d.id}</b>
+          <small>{d.guests.length} guests · {d.note}</small>
+          <small className="flags">
+            {i === drafts.length - 1 && <span>Latest</span>}
+            {d.id === sharedId && <span className="live">On the QR</span>}
+          </small>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function PlanView({ draft, drafts, onLate, share, busy }) {
+  const { plan, tables } = draft;
+  const byId = useMemo(() => Object.fromEntries(draft.guests.map((g) => [g.id, g])), [draft]);
   const [selected, setSelected] = useState(null);
   const [lateFamily, setLateFamily] = useState("Kapoor family");
   const [lateNames, setLateNames] = useState("Anil Kapoor, Sunita Kapoor, Rhea Kapoor, Kabir Kapoor, Dadi Kapoor, Rohit Kapoor");
-
-  if (plan.status !== "ok") {
-    return (
-      <section>
-        <h2>No plan fits these rules</h2>
-        <div className="notice error"><ul>{plan.problems.map((p) => <li key={p}>{p}</li>)}</ul></div>
-      </section>
-    );
-  }
 
   const seated = {};
   for (const [gid, tid] of Object.entries(plan.assignment)) (seated[tid] ||= []).push(gid);
@@ -292,6 +380,8 @@ function PlanView({ plan, tables, byId, onLate, share }) {
   return (
     <section>
       <h2>Seating plan</h2>
+      <p className="hint">Every plan you create is kept here as a draft. Pick one to see it and to use it for the QR code.</p>
+      {drafts}
       <div className="summary">
         <div><b className="num">{Object.keys(plan.assignment).length}</b><span>guests seated</span></div>
         <div><b className="num">{warmElders.length}/{elders.length}</b><span>elders at warm tables</span></div>
@@ -354,7 +444,7 @@ function PlanView({ plan, tables, byId, onLate, share }) {
         <div className="row">
           <input value={lateFamily} onChange={(e) => setLateFamily(e.target.value)} aria-label="Family name" />
           <input className="wide" value={lateNames} onChange={(e) => setLateNames(e.target.value)} aria-label="Names, comma separated" />
-          <button className="primary" onClick={() =>
+          <button className="primary" disabled={busy} onClick={() =>
             onLate(lateFamily, lateNames.split(",").map((s) => s.trim()).filter(Boolean))}>
             Add and re-plan
           </button>
@@ -365,7 +455,8 @@ function PlanView({ plan, tables, byId, onLate, share }) {
 }
 
 // Planner side of the guest finder: one QR code for the venue gate.
-function ShareCard({ share, stale, busy, title, setTitle, onPublish }) {
+function ShareCard({ share, drafts, draftId, sharedId, onPick, busy, title, setTitle, onPublish }) {
+  const stale = !!share && sharedId !== draftId;
   const [qr, setQr] = useState("");
   const [copied, setCopied] = useState(false);
   const link = share ? `${window.location.origin}/?find=${share.finder_id}` : "";
@@ -398,6 +489,16 @@ function ShareCard({ share, stale, busy, title, setTitle, onPublish }) {
       <p className="hint">Put one QR code at the gate. Guests scan it, type their name and see their table.
         No app, no login, and nobody sees the full guest list.</p>
 
+      <label className="final">Final plan for the QR code
+        <select value={draftId} onChange={(e) => onPick(Number(e.target.value))}>
+          {drafts.map((d, i) => (
+            <option key={d.id} value={d.id}>
+              Draft {d.id}{i === drafts.length - 1 ? " (latest)" : ""}, {d.guests.length} guests, {d.note}
+            </option>
+          ))}
+        </select>
+      </label>
+
       {!share && (
         <div className="row">
           <input className="wide" value={title} onChange={(e) => setTitle(e.target.value)}
@@ -412,12 +513,12 @@ function ShareCard({ share, stale, busy, title, setTitle, onPublish }) {
           <div className="share-side">
             {stale && (
               <div className="notice warn">
-                The plan changed after you shared it. Update, and the same QR code will show the new tables.
+                Guests who scan the QR code still see Draft {sharedId}. Switch, and the same QR code will show Draft {draftId}.
                 <div className="row"><button className="primary" onClick={onPublish} disabled={busy}>
-                  Update guest finder</button></div>
+                  Use Draft {draftId} for the QR</button></div>
               </div>
             )}
-            <div className="label">Guest finder link</div>
+            <div className="label">Guest finder link · showing Draft {sharedId}</div>
             <a className="share-link" href={link} target="_blank" rel="noreferrer">{link}</a>
             <div className="row">
               <button onClick={copy}>{copied ? "Copied" : "Copy link"}</button>

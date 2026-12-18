@@ -24,7 +24,8 @@ so you can see the app both seat people and refuse clearly.
 4. **03 Rules, failing:** go back to Rules, clear the box, paste **one** failing rule, click **Understand my wishes**, then **Create seating plan**.
    You should see **No plan fits these rules** with the reason.
 
-Always click **Understand my wishes** after changing the text; otherwise the app still uses the previous rules.
+**Create seating plan** stays locked after you change the text, until you click **Understand my wishes**.
+Every plan that works is kept as a draft, so you can compare them on the plan page.
 The AI reads the photos and wishes, so check the rule cards before you create a plan.
 
 ---
