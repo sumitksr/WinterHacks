@@ -170,7 +170,7 @@ tests/test_solver_cases.py::test_clash_through_a_chain_of_together_rules PASSED 
 tests/test_solver_cases.py::test_wheelchair_group_bigger_than_accessible_tables_is_named PASSED [ 99%]
 tests/test_solver_cases.py::test_two_separate_problems_are_both_reported PASSED [100%]
 
-- generated xml file: C:\Users\BIT\AppData\Local\Temp\claude\s\588858494709\scratchpad\j0.xml -
+- generated xml file: j0.xml -
 ============================ 165 passed in 36.89s =============================
 
 ============================= test session starts =============================
@@ -181,7 +181,7 @@ collecting ... collected 63 items / 62 deselected / 1 selected
 
 tests/test_try_it.py::test_guide_shows_every_file_and_rule PASSED        [100%]
 
-- generated xml file: C:\Users\BIT\AppData\Local\Temp\claude\s\588858494709\scratchpad\j6.xml -
+- generated xml file: j6.xml -
 ====================== 1 passed, 62 deselected in 2.38s =======================
 
 ============================= test session starts =============================
@@ -203,7 +203,7 @@ tests/test_try_it.py::test_live_failing_rule[test1-fail3] PASSED         [ 83%]
 tests/test_try_it.py::test_live_failing_rule[test1-fail4] PASSED         [ 91%]
 tests/test_try_it.py::test_live_failing_rule[test1-fail5] PASSED         [100%]
 
-- generated xml file: C:\Users\BIT\AppData\Local\Temp\claude\s\588858494709\scratchpad\j1.xml -
+- generated xml file: j1.xml -
 ===================== 12 passed, 51 deselected in 22.29s ======================
 
 ============================= test session starts =============================
@@ -225,7 +225,7 @@ tests/test_try_it.py::test_live_failing_rule[test2-fail3] PASSED         [ 83%]
 tests/test_try_it.py::test_live_failing_rule[test2-fail4] PASSED         [ 91%]
 tests/test_try_it.py::test_live_failing_rule[test2-fail5] PASSED         [100%]
 
-- generated xml file: C:\Users\BIT\AppData\Local\Temp\claude\s\588858494709\scratchpad\j2.xml -
+- generated xml file: j2.xml -
 ===================== 12 passed, 51 deselected in 22.72s ======================
 
 ============================= test session starts =============================
@@ -247,7 +247,7 @@ tests/test_try_it.py::test_live_failing_rule[test3-fail3] PASSED         [ 83%]
 tests/test_try_it.py::test_live_failing_rule[test3-fail4] PASSED         [ 91%]
 tests/test_try_it.py::test_live_failing_rule[test3-fail5] PASSED         [100%]
 
-- generated xml file: C:\Users\BIT\AppData\Local\Temp\claude\s\588858494709\scratchpad\j3.xml -
+- generated xml file: j3.xml -
 ===================== 12 passed, 51 deselected in 22.10s ======================
 
 ============================= test session starts =============================
@@ -270,7 +270,7 @@ tests/test_try_it.py::test_live_failing_rule[test4-fail3] PASSED         [ 84%]
 tests/test_try_it.py::test_live_failing_rule[test4-fail4] PASSED         [ 92%]
 tests/test_try_it.py::test_live_failing_rule[test4-fail5] PASSED         [100%]
 
-- generated xml file: C:\Users\BIT\AppData\Local\Temp\claude\s\588858494709\scratchpad\j4.xml -
+- generated xml file: j4.xml -
 ===================== 13 passed, 50 deselected in 15.59s ======================
 
 ============================= test session starts =============================
@@ -293,5 +293,5 @@ tests/test_try_it.py::test_live_failing_rule[test5-fail3] PASSED         [ 84%]
 tests/test_try_it.py::test_live_failing_rule[test5-fail4] PASSED         [ 92%]
 tests/test_try_it.py::test_live_failing_rule[test5-fail5] PASSED         [100%]
 
-- generated xml file: C:\Users\BIT\AppData\Local\Temp\claude\s\588858494709\scratchpad\j5.xml -
+- generated xml file: j5.xml -
 ===================== 13 passed, 50 deselected in 23.51s ======================
