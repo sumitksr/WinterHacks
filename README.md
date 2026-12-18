@@ -1,7 +1,13 @@
 # Shaadi Seating Solver
 
+[![tests](https://github.com/sumitksr/WinterHacks/actions/workflows/tests.yml/badge.svg)](https://github.com/sumitksr/WinterHacks/actions/workflows/tests.yml)
+![AWS](https://img.shields.io/badge/runs%20on-AWS-ff9900)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+
 **Live app:** https://winterhacks.sumitksr.xyz
 **Built for:** WeMakeDevs Winter Hacks (Bharat Builds Tour with AWS Builder Center) · Team Codesprint
+
+![Seating plan for a 400-guest wedding, with the "why here" panel open](docs/screenshots/3-plan.png)
 
 Seat 400 wedding guests in seconds: elders by the heaters, wheelchair users at accessible
 tables, feuding uncles apart. When a family RSVPs at the last minute, re-plan while moving
@@ -33,23 +39,40 @@ the morning of the wedding. Getting it wrong is noticed by everyone.
    cannot match safely are shown as "could not match", never guessed.
 4. **Generate the plan.** The solver seats everyone. Click any guest to see why they're
    there. Add late RSVPs and re-plan: people already seated stay put.
-5. **Save** the plan to DynamoDB and get a plan id (`GET /plans/{id}` returns it).
+5. **Share with guests.** One click makes a QR code and a printable poster for the venue gate.
+   A guest scans it, types their name and sees their table and who they're sitting with, on
+   their own phone, with no app or login. After a late RSVP, "Update guest finder" refreshes
+   it, and the poster that is already printed keeps working.
+
+| Guest list | Share with guests | What a guest sees |
+|---|---|---|
+| ![Guest list read from a CSV](docs/screenshots/2-guests.png) | ![QR code and link](docs/screenshots/4-share.png) | ![Guest finder on a phone](docs/screenshots/5-guest-finder.png) |
+
+## Guest finder and privacy
+
+The QR poster hangs in public, so the link it opens must not leak the guest list.
+
+- Saving creates two ids: a **private plan id** (full plan, kept by the planner) and a separate
+  **finder id** (the QR link).
+- The finder stores only names and table names. Ages, wheelchair needs, families and rules
+  are never in it.
+- It answers one search at a time: at least 2 letters, at most 5 matches. Nobody can download
+  the whole list, and the finder id can't open the private plan.
+- Updating needs both ids, so only the planner can change where people sit.
+
 
 ## Architecture
 
-```
-React (Vite) on AWS Amplify Hosting  ── winterhacks.sumitksr.xyz (ACM certificate)
-        │
-Amazon API Gateway (HTTP API)
-        │
-AWS Lambda (Python 3.13, 3 GB)
-  ├─ POST /extract   photo / CSV / text → guests   (OpenAI vision, structured output)
-  ├─ POST /rules     "keep Raj and Suresh apart" → rules
-  ├─ POST /solve     OR-Tools CP-SAT plan + explanations
-  └─ /plans          save / load plans → Amazon DynamoDB
-        │
-AWS Systems Manager Parameter Store (OpenAI key as SecureString)
-```
+![Architecture: Amplify, API Gateway, Lambda, DynamoDB and SSM Parameter Store in ap-south-1](docs/architecture.svg)
+
+| Route | What it does |
+|---|---|
+| `POST /extract` | Photo, CSV or text → guests (OpenAI vision with a strict JSON schema; counting done in code) |
+| `POST /rules` | "Raj Uncle aur Suresh Uncle ko door rakhna" → apart / together rules |
+| `POST /solve` | OR-Tools CP-SAT seating plan with a reason for every seat |
+| `POST /plans` | Save or update a plan and its guest finder in DynamoDB |
+| `GET /plans/{id}` | Load a plan (private id) |
+| `GET /find/{id}?q=name` | Guest finder lookup (public QR link) |
 
 Infrastructure is defined in [`template.yaml`](template.yaml) (AWS SAM).
 
@@ -73,8 +96,9 @@ Infrastructure is defined in [`template.yaml`](template.yaml) (AWS SAM).
 
 ## Tests
 
-**134 tests, all passing**, including 17 that run both sample photos through the live API and
-real AI. See [`backend/test-results/`](backend/test-results/README.md) for the full results
+**152 tests, all passing**, including 17 that run both sample photos through the live API and
+real AI, and 18 for the guest finder and its privacy rules. The offline tests run on every push
+with GitHub Actions. See [`backend/test-results/`](backend/test-results/README.md) for the full results
 and the 5 bugs the tests caught.
 
 ```bash
@@ -121,6 +145,10 @@ Website (Amplify Hosting): put the `ApiUrl` output in `frontend/.env.production`
 ```bash
 python frontend/deploy_amplify.py
 ```
+
+## License
+
+[MIT](LICENSE)
 
 ## AWS services used
 

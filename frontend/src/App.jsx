@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import QRCode from "qrcode";
 import { extractGuests, fileToBase64, parseRules, savePlan, solvePlan } from "./api";
 import "./App.css";
 
@@ -26,6 +27,9 @@ export default function App() {
   const [rules, setRules] = useState([]);
   const [unmatched, setUnmatched] = useState([]);
   const [plan, setPlan] = useState(null);
+  const [share, setShare] = useState(null);         // { id, finder_id } once shared
+  const [sharedPlan, setSharedPlan] = useState(null); // the plan the guest finder shows
+  const [shareTitle, setShareTitle] = useState("");
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
 
@@ -53,6 +57,7 @@ export default function App() {
       setGuests(res.guests);
       setNotes(res.notes || []);
       setPlan(null);
+      setShare(null);
     });
 
   const loadSample = () =>
@@ -62,6 +67,7 @@ export default function App() {
       setGuests(res.guests);
       setNotes([]);
       setPlan(null);
+      setShare(null);
     });
 
   const understandRules = () =>
@@ -88,6 +94,14 @@ export default function App() {
     setGuests(all);
     generate(all, plan?.assignment);
   };
+
+  const publish = () =>
+    run(share ? "Updating the guest finder…" : "Creating the guest finder…", async () => {
+      const ids = await savePlan({ guests, tables, rules, plan }, shareTitle,
+                                 share ? { id: share.id, finder_id: share.finder_id } : {});
+      setShare(ids);
+      setSharedPlan(plan);
+    });
 
   const elders = guests.filter((g) => g.age_group === "elder").length;
   const wheelchairs = guests.filter((g) => g.wheelchair).length;
@@ -205,10 +219,8 @@ export default function App() {
 
       {step === 3 && plan && (
         <PlanView plan={plan} tables={tables} byId={byId} onLate={addLateFamily}
-                  onSave={() => run("Saving…", async () => {
-                    const { id } = await savePlan({ guests, tables, rules, plan });
-                    alert(`Saved. Plan id: ${id}`);
-                  })} />
+                  share={<ShareCard share={share} stale={!!share && sharedPlan !== plan} busy={!!busy}
+                                    title={shareTitle} setTitle={setShareTitle} onPublish={publish} />} />
       )}
 
       <footer>Built on AWS · Lambda, API Gateway, DynamoDB and Amplify</footer>
@@ -243,7 +255,7 @@ function GuestTable({ guests, setGuests }) {
   );
 }
 
-function PlanView({ plan, tables, byId, onLate, onSave }) {
+function PlanView({ plan, tables, byId, onLate, share }) {
   const [selected, setSelected] = useState(null);
   const [lateFamily, setLateFamily] = useState("Kapoor family");
   const [lateNames, setLateNames] = useState("Anil Kapoor, Sunita Kapoor, Rhea Kapoor, Kabir Kapoor, Dadi Kapoor, Rohit Kapoor");
@@ -283,7 +295,7 @@ function PlanView({ plan, tables, byId, onLate, onSave }) {
         <span><i className="ring" /> Accessible</span>
         <span><i className="dot moved" /> Moved</span>
         <span className="spacer" />
-        <button className="ghost" onClick={onSave}>Save plan</button>
+        <a className="ghost-link" href="#share">Share with guests</a>
       </div>
 
       <div className="hall">
@@ -322,6 +334,8 @@ function PlanView({ plan, tables, byId, onLate, onSave }) {
         </div>
       )}
 
+      {share}
+
       <div className="late">
         <h2>Last-minute RSVP</h2>
         <p className="hint">Add a family and re-plan. Everyone already seated stays put where possible.</p>
@@ -335,5 +349,82 @@ function PlanView({ plan, tables, byId, onLate, onSave }) {
         </div>
       </div>
     </section>
+  );
+}
+
+// Planner side of the guest finder: one QR code for the venue gate.
+function ShareCard({ share, stale, busy, title, setTitle, onPublish }) {
+  const [qr, setQr] = useState("");
+  const [copied, setCopied] = useState(false);
+  const link = share ? `${window.location.origin}/?find=${share.finder_id}` : "";
+
+  useEffect(() => {
+    if (!link) return;
+    QRCode.toDataURL(link, { margin: 1, width: 560, color: { dark: "#1f1b18", light: "#ffffff" } })
+      .then(setQr);
+  }, [link]);
+
+  useEffect(() => {
+    const done = () => document.body.classList.remove("print-poster");
+    window.addEventListener("afterprint", done);
+    return () => window.removeEventListener("afterprint", done);
+  }, []);
+
+  const copy = async () => {
+    await navigator.clipboard.writeText(link);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+  const printPoster = () => {
+    document.body.classList.add("print-poster");
+    window.print();
+  };
+
+  return (
+    <div className="share" id="share">
+      <h2>Share with guests</h2>
+      <p className="hint">Put one QR code at the gate. Guests scan it, type their name and see their table.
+        No app, no login, and nobody sees the full guest list.</p>
+
+      {!share && (
+        <div className="row">
+          <input className="wide" value={title} onChange={(e) => setTitle(e.target.value)}
+                 placeholder="Wedding name, e.g. Priya ki Shaadi" aria-label="Wedding name" />
+          <button className="primary" onClick={onPublish} disabled={busy}>Create guest finder</button>
+        </div>
+      )}
+
+      {share && (
+        <div className="share-body">
+          {qr && <img className="qr" src={qr} alt="QR code for the guest finder" />}
+          <div className="share-side">
+            {stale && (
+              <div className="notice warn">
+                The plan changed after you shared it. Update, and the same QR code will show the new tables.
+                <div className="row"><button className="primary" onClick={onPublish} disabled={busy}>
+                  Update guest finder</button></div>
+              </div>
+            )}
+            <div className="label">Guest finder link</div>
+            <a className="share-link" href={link} target="_blank" rel="noreferrer">{link}</a>
+            <div className="row">
+              <button onClick={copy}>{copied ? "Copied" : "Copy link"}</button>
+              <button onClick={printPoster}>Print poster</button>
+              <a className="ghost-link" href={link} target="_blank" rel="noreferrer">Open as a guest</a>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {share && qr && (
+        <div className="poster" aria-hidden="true">
+          <div className="brand">{title || "Our wedding"}</div>
+          <h1>Find your table</h1>
+          <img src={qr} alt="" />
+          <p>Scan with your phone camera and type your name.</p>
+          <p className="poster-hi">Apni table dhundhne ke liye scan kijiye.</p>
+        </div>
+      )}
+    </div>
   );
 }

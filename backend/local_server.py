@@ -3,7 +3,7 @@
     python local_server.py          -> http://localhost:8000
 
 Set OPENAI_API_KEY in your shell first if you want photo/rule extraction.
-Saving plans (/plans) needs DynamoDB, so it only works once deployed.
+Without PLANS_TABLE, saved plans and guest finders are kept in memory.
 """
 
 import json
@@ -29,7 +29,9 @@ class Handler(BaseHTTPRequestHandler):
     def _handle(self, method):
         length = int(self.headers.get("Content-Length") or 0)
         body = self.rfile.read(length).decode() if length else "{}"
-        event = {"rawPath": self.path, "body": body, "requestContext": {"http": {"method": method}}}
+        path, _, query = self.path.partition("?")
+        event = {"rawPath": path, "rawQueryString": query, "body": body,
+                 "requestContext": {"http": {"method": method}}}
         result = handler(event, None)
         self.send_response(result["statusCode"])
         self._cors()

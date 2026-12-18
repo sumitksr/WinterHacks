@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a827b"/>
+    </marker>
+    <style>
+      .box { fill: #ffffff; stroke: #e2dcd5; stroke-width: 1.5; }
+      .aws { fill: #fff8f0; stroke: #e7b98a; stroke-width: 1.5; }
+      .ext { fill: #f4f6f8; stroke: #cfd6dd; stroke-width: 1.5; }
+      .title { font-size: 15px; font-weight: 600; fill: #1f1b18; }
+      .sub { font-size: 12.5px; fill: #6f6760; }
+      .tag { font-size: 11px; font-weight: 600; letter-spacing: .06em; fill: #b5651d; }
+      .line { stroke: #8a827b; stroke-width: 1.5; fill: none; marker-end: url(#arrow); }
+      .label { font-size: 11.5px; fill: #8a827b; }
+    </style>
+  </defs>
+
+  <rect width="960" height="560" fill="#faf8f5"/>
+
+  <!-- people -->
+  <rect class="box" x="30" y="40" width="180" height="70" rx="12"/>
+  <text class="title" x="50" y="70">Wedding planner</text>
+  <text class="sub" x="50" y="92">photo, venue, wishes</text>
+
+  <rect class="box" x="30" y="420" width="180" height="70" rx="12"/>
+  <text class="title" x="50" y="450">Guest at the gate</text>
+  <text class="sub" x="50" y="472">scans the QR code</text>
+
+  <!-- AWS cloud -->
+  <path d="M268 20 H542 Q560 20 560 38 V150 Q560 168 578 168 H912 Q930 168 930 186 V522 Q930 540 912 540 H268 Q250 540 250 522 V38 Q250 20 268 20 Z"
+        fill="none" stroke="#e7b98a" stroke-dasharray="6 5" stroke-width="1.5"/>
+  <text class="tag" x="270" y="46">AWS · ap-south-1 (Mumbai)</text>
+
+  <rect class="aws" x="280" y="70" width="230" height="78" rx="12"/>
+  <text class="title" x="300" y="100">AWS Amplify Hosting</text>
+  <text class="sub" x="300" y="122">React app · custom domain + ACM</text>
+
+  <rect class="aws" x="280" y="230" width="230" height="78" rx="12"/>
+  <text class="title" x="300" y="260">Amazon API Gateway</text>
+  <text class="sub" x="300" y="282">HTTP API, 6 routes</text>
+
+  <rect class="aws" x="580" y="190" width="320" height="160" rx="12"/>
+  <text class="title" x="600" y="220">AWS Lambda (Python 3.13)</text>
+  <text class="sub" x="600" y="246">/extract  photo or CSV → guests</text>
+  <text class="sub" x="600" y="268">/rules    Hinglish wishes → rules</text>
+  <text class="sub" x="600" y="290">/solve    OR-Tools CP-SAT seating</text>
+  <text class="sub" x="600" y="312">/plans    save · /find  guest lookup</text>
+  <text class="sub" x="600" y="334">Infrastructure as code: AWS SAM</text>
+
+  <rect class="aws" x="580" y="410" width="150" height="90" rx="12"/>
+  <text class="title" x="598" y="440">DynamoDB</text>
+  <text class="sub" x="598" y="462">private plans</text>
+  <text class="sub" x="598" y="482">public finders</text>
+
+  <rect class="aws" x="750" y="410" width="150" height="90" rx="12"/>
+  <text class="title" x="768" y="440">SSM Parameter</text>
+  <text class="title" x="768" y="460">Store</text>
+  <text class="sub" x="768" y="482">AI key, encrypted</text>
+
+  <!-- outside AI -->
+  <rect class="ext" x="580" y="60" width="320" height="78" rx="12"/>
+  <text class="title" x="600" y="90">OpenAI vision model</text>
+  <text class="sub" x="600" y="112">outside AWS · reads handwriting, never seats</text>
+
+  <!-- arrows -->
+  <path class="line" d="M210 75 H275"/>
+  <path class="line" d="M395 148 V225"/>
+  <text class="label" x="404" y="192">API calls</text>
+  <path class="line" d="M210 455 C 330 455, 330 380, 380 312"/>
+  <text class="label" x="222" y="404">finder page → /find</text>
+  <path class="line" d="M510 269 H575"/>
+  <path class="line" d="M740 190 V143"/>
+  <path class="line" d="M655 350 V405"/>
+  <path class="line" d="M825 350 V405"/>
+</svg>

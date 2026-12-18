@@ -15,8 +15,12 @@ export const extractGuests = (payload) => call("/extract", payload);
 export const parseRules = (text, guests) => call("/rules", { text, guests });
 export const solvePlan = (guests, tables, rules, previous) =>
   call("/solve", { guests, tables, rules, previous });
-export const savePlan = (plan) => call("/plans", { plan });
+// Saves the plan and its public guest finder. Pass back { id, finder_id } to update both in place.
+export const savePlan = (plan, title, ids = {}) => call("/plans", { plan, title, ...ids });
 export const loadPlan = (id) => call(`/plans/${id}`);
+export const finderInfo = (finderId) => call(`/find/${encodeURIComponent(finderId)}`);
+export const findGuest = (finderId, q) =>
+  call(`/find/${encodeURIComponent(finderId)}?q=${encodeURIComponent(q)}`);
 
 export function fileToBase64(file) {
   return new Promise((resolve, reject) => {

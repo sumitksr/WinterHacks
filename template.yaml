@@ -57,6 +57,7 @@ Resources:
         Solve:   { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: /solve, Method: POST } }
         Save:    { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: /plans, Method: POST } }
         Load:    { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: "/plans/{id}", Method: GET } }
+        Find:    { Type: HttpApi, Properties: { ApiId: !Ref Api, Path: "/find/{id}", Method: GET } }
 
 Outputs:
   ApiUrl:
